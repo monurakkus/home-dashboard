@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <title>Home iPad dashboard</title>
-<meta name="claude:search" content="A full-screen home dashboard for an iPad: a grid of translucent glass tiles, like a smart display. It shows a large clock and date, the local weather with the next hours and days, wind and sea conditions for a marina, a temperature curve, Spotify playback controls, optional shortcut buttons, and a countdown. The clock tile has a harbour scene whose sky changes with the time of day. Settings change the city, music, shortcuts and countdown.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="A full-screen home dashboard for an iPad: soft rounded widgets on a night-sky wallpaper, like a smart display. It shows a large clock and date, the local weather with the next hours and days, wind and sea conditions for a marina, an hourly forecast, Spotify playback controls, optional shortcut buttons, and a countdown. The clock tile has a harbour scene whose sky changes with the time of day. Settings change the city, music, shortcuts and countdown.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Home">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png">
 <style>
 /* Plain CSS and older JavaScript on purpose, so an old iPad can run it. */
-:root{color-scheme:dark;--sea:#0b1526;--ink:#fff;--soft:#c9dfec;--sun:#ffd166}
+:root{color-scheme:dark;--sea:#0b1526;--ink:#fff;--soft:rgba(235,240,250,.72);--sun:#ffd166}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{background:var(--sea);color:var(--ink);font:16px/1.4 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{background:var(--sea);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Display",Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
 h2{font-size:17px;font-weight:600;margin:0 0 12px}
 p{margin:0}
 button,input{font:inherit;font-size:16px}
@@ -25,37 +26,42 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;
 </head>
 <body>
 <style>
-body{background:#0b1526;transition:background 2s}
-body.day{background:linear-gradient(165deg,#2a6796,#12395a)}
-body.dawn{background:linear-gradient(165deg,#3b3f73,#7a4257)}
-body.dusk{background:linear-gradient(165deg,#33305f,#743a55)}
-body.night{background:linear-gradient(165deg,#0a1322,#182c4a)}
-#app{height:100%;min-height:680px;display:flex;flex-direction:column;padding:8px 8px 0}
+html,body{background:#0a0f1c}
+body.day{background:#17456b linear-gradient(170deg,#3b82b5,#173f63) no-repeat}
+body.dawn{background:#4a3355 linear-gradient(170deg,#3c4279,#6d3f58) no-repeat}
+body.dusk{background:#432c4c linear-gradient(170deg,#312f62,#66344f) no-repeat}
+body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
+#app{height:100%;min-height:640px;display:flex;flex-direction:column;padding:10px;padding:calc(10px + env(safe-area-inset-top,0px)) calc(10px + env(safe-area-inset-right,0px)) env(safe-area-inset-bottom,0px) calc(10px + env(safe-area-inset-left,0px))}
+@media (display-mode:standalone){#app{height:100vh}}
 .line{display:flex;flex:3 1 0;min-height:0}
-#line1{flex-grow:3.6}#line2{flex-grow:2.5}#line4{flex:none}#line4:empty{display:none}
-.t{flex:none;width:25%;width:calc(25% - 12px);margin:6px;border-radius:24px;background:rgba(6,18,34,.42);border:1px solid rgba(255,255,255,.11);padding:16px 18px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:space-between}
-.w2,.nosea .t{width:50%;width:calc(50% - 12px)}
-.cap{font-size:15px;color:#d5e2ec}
-.soft{color:#d5e2ec}
-#sky{border:0;padding:22px 26px;background:linear-gradient(#1d5c91,#6fb0d2)}
+#line1{flex-grow:3.5}#line2{flex-grow:2.4}#line4{flex:none}#line4:empty{display:none}
+.t{flex:none;width:25%;width:calc(25% - 14px);margin:7px;border-radius:26px;background:rgba(255,255,255,.1);padding:16px 18px;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:space-between}
+.w2,.nosea .t{width:50%;width:calc(50% - 14px)}
+.w4,.nosea .w4{width:calc(100% - 14px)}
+.cap{font-size:15px;font-weight:600;color:var(--soft)}.soft{color:var(--soft);font-weight:500}
+#sky{padding:20px 26px;background:linear-gradient(#1d5c91,#6fb0d2)}
 #sky.dawn{background:linear-gradient(#2d3a6b,#9a4a5c 70%,#d9805c)}
 #sky.dusk{background:linear-gradient(#2b2a5c,#8a3f62 65%,#d3744c)}
-#sky.night{background:linear-gradient(#050b18,#1e3f66)}
-#scene{position:absolute;left:0;bottom:-1px;width:100%;height:44%;overflow:visible}
+#sky.night{background:linear-gradient(#050a16,#1f4470)}
+#scene{position:absolute;left:0;bottom:-1px;width:100%;height:38%;overflow:visible}
 #stars{position:absolute;top:0;left:0;width:100%;height:60%}
 .stars{opacity:0}.night .stars{opacity:.8}
 #boat{animation:bob 7s ease-in-out infinite;transform-origin:760px 150px}
 @keyframes bob{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.4deg)}}
 #clock,#date,#count{position:relative}
-#clock{font-size:118px;font-size:16vmin;line-height:.9;font-weight:500;letter-spacing:-.04em;margin-left:-4px;font-variant-numeric:tabular-nums}
-#date{font-size:21px;font-weight:500;margin-top:10px}#count{font-size:16px;margin-top:2px}
-#icon{position:absolute;right:16px;top:14px}#icon svg{display:block;width:60px;height:60px}
-#temp{font-size:74px;line-height:1;font-weight:400;letter-spacing:-.03em}
-#feel{font-size:17px;font-weight:500}
+#date{font-size:21px;font-weight:600}
+#clock{font-size:124px;font-size:16.500vmin;line-height:1;font-weight:700;letter-spacing:-.045em;margin-left:-5px;font-variant-numeric:tabular-nums;font-family:ui-rounded,"SF Pro Rounded",-apple-system,Inter,system-ui,sans-serif}
+#count{font-size:16px;font-weight:500}
+#wx{background:linear-gradient(#2f7fc4,#6bb1e0)}
+.dawn #wx{background:linear-gradient(#4b5796,#a8607a)}.dusk #wx{background:linear-gradient(#434285,#9c5272)}.night #wx{background:linear-gradient(#152547,#34507f)}
+#wx .cap,#wx .soft{color:#fff}#place{font-size:20px}
+#temp{font-size:72px;line-height:1;font-weight:300;letter-spacing:-.03em;margin-left:-3px}
+#icon svg{display:block;width:38px;height:38px;margin:0 0 2px -3px}
+#feel,#hilo{font-size:16px;font-weight:600;line-height:1.3}
 #windbox{align-items:center}#windbox .cap{align-self:stretch}
-#dial{position:relative;width:148px;height:148px}#dial svg{display:block;width:100%;height:100%}
-#mid{position:absolute;left:0;right:0;top:50%;margin-top:-33px;text-align:center}
-#wind{font-size:44px;line-height:1;font-weight:500}
+#dial{position:relative;width:146px;height:146px}#dial svg{display:block;width:100%;height:100%}
+#mid{position:absolute;left:0;right:0;top:50%;margin-top:-34px;text-align:center}
+#wind{font-size:44px;line-height:1.05;font-weight:600;letter-spacing:-.02em}
 </style>
 <div id="app">
 <div class="line" id="line1">
@@ -66,7 +72,7 @@ body.night{background:linear-gradient(165deg,#0a1322,#182c4a)}
     <path d="M0 162V138C60 122 110 118 170 128C240 140 300 134 380 150L430 162Z" fill="#123a52"/>
     <rect y="158" width="1000" height="42" fill="#0d3a57"/>
     <path d="M560 168h70M820 172h90M660 184h140M380 180h60M900 188h60" stroke="#3f7d9c" stroke-width="2" stroke-linecap="round"/>
-    <g transform="translate(-30)"><g id="boat">
+    <g transform="translate(20)"><g id="boat">
       <path d="M758 28V152" stroke="#e8eef2" stroke-width="3"/>
       <path d="M753 34C740 80 722 116 698 140H753Z" fill="#fffaf0"/>
       <path d="M753 34C748 80 742 116 734 140H753Z" fill="#dfe6e6"/>
@@ -75,75 +81,88 @@ body.night{background:linear-gradient(165deg,#0a1322,#182c4a)}
       <path d="M694 157H815C808 166 799 170 786 170H716C704 168 698 163 694 157Z" fill="#c8402f"/>
     </g></g>
   </svg>
-    <div><div id="clock">--:--</div><div id="date"></div><div id="count"></div></div>
+    <div><div id="date"></div><div id="clock">--:--</div><div id="count"></div></div>
   </div>
-  <div class="t"><div id="place" class="cap"></div><span id="icon"></span><div id="temp">–</div><div><div id="feel"></div><div id="hilo" class="soft"></div></div></div>
-  <div class="t" id="windbox"><div class="cap">Port Ginesta</div>
-    <div id="dial"><svg viewBox="0 0 160 160" role="img" aria-label="Wind direction"><circle cx="80" cy="80" r="71" fill="none" stroke="#fff" stroke-opacity=".1"/><g stroke="#fff" stroke-opacity=".45" stroke-width="1.500"><path d="M80 9v13" transform="rotate(0 80 80)"/><path d="M80 9v9" transform="rotate(15 80 80)"/><path d="M80 9v9" transform="rotate(30 80 80)"/><path d="M80 9v9" transform="rotate(45 80 80)"/><path d="M80 9v9" transform="rotate(60 80 80)"/><path d="M80 9v9" transform="rotate(75 80 80)"/><path d="M80 9v13" transform="rotate(90 80 80)"/><path d="M80 9v9" transform="rotate(105 80 80)"/><path d="M80 9v9" transform="rotate(120 80 80)"/><path d="M80 9v9" transform="rotate(135 80 80)"/><path d="M80 9v9" transform="rotate(150 80 80)"/><path d="M80 9v9" transform="rotate(165 80 80)"/><path d="M80 9v13" transform="rotate(180 80 80)"/><path d="M80 9v9" transform="rotate(195 80 80)"/><path d="M80 9v9" transform="rotate(210 80 80)"/><path d="M80 9v9" transform="rotate(225 80 80)"/><path d="M80 9v9" transform="rotate(240 80 80)"/><path d="M80 9v9" transform="rotate(255 80 80)"/><path d="M80 9v13" transform="rotate(270 80 80)"/><path d="M80 9v9" transform="rotate(285 80 80)"/><path d="M80 9v9" transform="rotate(300 80 80)"/><path d="M80 9v9" transform="rotate(315 80 80)"/><path d="M80 9v9" transform="rotate(330 80 80)"/><path d="M80 9v9" transform="rotate(345 80 80)"/></g><g id="arrow" transform="rotate(0 80 80)"><path d="M80 30L70 5Q80 11 90 5Z" fill="#ffd166"/></g></svg><div id="mid"><div id="wind">–</div><div class="soft">knots</div></div></div>
+  <div class="t" id="wx"><div><div id="place" class="cap"></div><div id="temp">–</div></div><div><div id="icon"></div><div id="feel"></div><div id="hilo"></div></div></div>
+  <div class="t" id="windbox"><div class="cap">Wind, Port Ginesta</div>
+    <div id="dial"><svg viewBox="0 0 160 160" role="img" aria-label="Wind direction"><circle cx="80" cy="80" r="71" fill="none" stroke="none"/><g stroke="#fff" stroke-opacity=".45" stroke-width="1.500"><path d="M80 9v13" transform="rotate(0 80 80)"/><path d="M80 9v9" transform="rotate(15 80 80)"/><path d="M80 9v9" transform="rotate(30 80 80)"/><path d="M80 9v9" transform="rotate(45 80 80)"/><path d="M80 9v9" transform="rotate(60 80 80)"/><path d="M80 9v9" transform="rotate(75 80 80)"/><path d="M80 9v13" transform="rotate(90 80 80)"/><path d="M80 9v9" transform="rotate(105 80 80)"/><path d="M80 9v9" transform="rotate(120 80 80)"/><path d="M80 9v9" transform="rotate(135 80 80)"/><path d="M80 9v9" transform="rotate(150 80 80)"/><path d="M80 9v9" transform="rotate(165 80 80)"/><path d="M80 9v13" transform="rotate(180 80 80)"/><path d="M80 9v9" transform="rotate(195 80 80)"/><path d="M80 9v9" transform="rotate(210 80 80)"/><path d="M80 9v9" transform="rotate(225 80 80)"/><path d="M80 9v9" transform="rotate(240 80 80)"/><path d="M80 9v9" transform="rotate(255 80 80)"/><path d="M80 9v13" transform="rotate(270 80 80)"/><path d="M80 9v9" transform="rotate(285 80 80)"/><path d="M80 9v9" transform="rotate(300 80 80)"/><path d="M80 9v9" transform="rotate(315 80 80)"/><path d="M80 9v9" transform="rotate(330 80 80)"/><path d="M80 9v9" transform="rotate(345 80 80)"/></g><g id="arrow" transform="rotate(0 80 80)"><path d="M80 30L70 5Q80 11 90 5Z" fill="#ffd166"/></g></svg><div id="mid"><div id="wind">–</div><div class="soft">knots</div></div></div>
     <div id="winddir" class="soft"></div></div>
 </div>
 <style>
-#player{justify-content:center}
+#np{flex-direction:row;align-items:center;justify-content:flex-start}
+#glow{position:absolute;left:-10%;top:-150%;width:120%;height:400%;object-fit:cover;-webkit-filter:blur(50px) saturate(1.500);filter:blur(50px) saturate(1.500);opacity:.55}
+#shade{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(12,14,22,.38);display:none}
+#player{position:relative;flex:1 1 0}#keys{position:relative;flex:none;width:310px;margin-left:26px}
 #player iframe{display:block;width:100%;height:152px;border:0;border-radius:14px}
 #track{display:flex;align-items:center}#track>div{flex:1 1 0}
-#art{width:128px;height:128px;border-radius:14px;margin-right:20px;flex:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
-#song{font-size:24px;font-weight:600;line-height:1.2;max-height:2.4em;overflow:hidden}
-#who{font-size:17px;color:#d5e2ec;margin-top:2px}
-#bar{height:4px;border-radius:2px;background:rgba(255,255,255,.2);margin:14px 0 8px;overflow:hidden}
+#art{width:128px;height:128px;border-radius:12px;margin-right:22px;flex:none;box-shadow:0 10px 28px rgba(0,0,0,.4)}
+#song,#who{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#song{font-size:23px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+#who{font-size:18px;color:rgba(255,255,255,.8);line-height:1.3}
+#bar{height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:12px 0 4px;overflow:hidden}
 #bar div{height:100%;width:0;background:#fff}
-#devs{overflow:auto}#devs button{margin:8px 8px 0 0}
-#keys{align-items:center;justify-content:center}
+#times{display:flex;justify-content:space-between;font-size:13px;font-weight:500;color:rgba(255,255,255,.8);font-variant-numeric:tabular-nums}
+#where{min-height:44px;padding:0 0 0 1px;background:none;color:rgba(255,255,255,.9);font-size:14px;font-weight:600;text-align:left;margin:-2px 0 -12px;max-width:100%}
+#devs:empty{display:none}
+#devs{position:absolute;left:0;top:0;right:0;bottom:0;margin:0;padding:12px 18px;background:rgba(24,28,40,.97);display:flex;flex-wrap:wrap;align-items:center;align-content:center;overflow:auto}
+#devs p{width:100%;font-size:17px;font-weight:600;margin:0 6px 4px}
 .keyrow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
-.b{width:64px;height:64px;min-height:0;padding:0;margin:0 14px;border-radius:50%;background:rgba(255,255,255,.13);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.b svg{display:block;width:28px;height:28px}.b:active,.pill:active{opacity:.7;transform:scale(.96)}
-.b.main{width:84px;height:84px;background:#fff}.b.main svg{width:42px;height:42px}
-.b.lil{width:44px;height:44px;margin:0 8px}.b.lil svg{width:18px;height:18px}
-#vols{margin-top:8px;align-items:center}#vol{width:110px;height:4px;border-radius:2px;background:rgba(255,255,255,.2);overflow:hidden}#vol div{height:100%;background:#fff}
-.pill,#devs button{display:inline-block;min-height:52px;line-height:52px;padding:0 26px;margin:6px;border-radius:26px;background:rgba(255,255,255,.13);color:#fff;font-size:17px;font-weight:600;text-decoration:none}
-#devs button{min-height:44px;line-height:44px;padding:0 18px;font-size:16px}
-.pill.main{background:#fff;color:#10243a}
-#hours{flex:1 1 0;margin-top:6px}#hours svg{display:block}
+.b{width:72px;height:72px;min-height:0;padding:0;margin:0 12px;border-radius:50%;background:none;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .15s,background .15s}
+.b svg{display:block;width:40px;height:40px}.b.main svg{width:56px;height:56px}
+.b:active{transform:scale(.88);background:rgba(255,255,255,.18)}
+#vols{flex-wrap:nowrap;margin-top:4px;padding:0 14px}
+#vols svg{width:18px;height:18px;flex:none;opacity:.8}
+#vr{-webkit-appearance:none;appearance:none;flex:1 1 0;height:44px;margin:0 12px;padding:0;background:none;border:0}
+#vr::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:rgba(255,255,255,.35)}
+#vr::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-9px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pill{display:inline-block;min-height:48px;line-height:48px;padding:0 24px;margin:6px;border-radius:24px;background:rgba(255,255,255,.18);color:#fff;font-size:17px;font-weight:600;text-decoration:none}
+.pill:active{opacity:.6}.pill.main{background:#fff;color:#111827}
+#hours{display:flex;justify-content:space-between;text-align:center;margin:auto 0}
+#hours svg{display:block;width:34px;height:34px;margin:5px auto 0}
+#hours span{display:block;font-size:15px;font-weight:600;color:var(--soft)}#hours i{display:block;height:18px;font-size:13px;line-height:18px;font-style:normal;font-weight:600;color:#8fdcff}#hours b{font-size:21px;font-weight:600}
 #days{margin:auto 0}
-.row{display:flex;align-items:center;height:34px;font-size:16px}
-.row span{width:36px}.row svg{width:26px;height:26px;margin:0 8px 0 2px;flex:none}
-.row i,.row b{width:28px;text-align:right;font-style:normal;font-weight:500}.row i{color:#d5e2ec}
-.rng{flex:1 1 0;height:4px;border-radius:2px;background:rgba(255,255,255,.14);margin:0 6px 0 10px;position:relative}
-.rng div{position:absolute;top:0;bottom:0;border-radius:2px;background:linear-gradient(90deg,#8fd3f4,#ffd166)}
+.row{display:flex;align-items:center;height:35px;font-size:17px;font-weight:600}
+.row span{width:38px}.row svg{width:26px;height:26px;margin:0 8px 0 2px;flex:none}
+.row i,.row b{width:30px;text-align:right;font-style:normal;font-weight:600}.row i{color:var(--soft)}
+.rng{flex:1 1 0;height:5px;border-radius:3px;background:rgba(0,0,0,.25);margin:0 4px 0 10px;position:relative}
+.rng div{position:absolute;top:0;bottom:0;border-radius:3px;background:linear-gradient(90deg,#7fd4ff,#ffd44d)}
 #facts{margin:auto 0}
-.fact{display:flex;justify-content:space-between;align-items:baseline;font-size:16px;padding:6px 0;border-top:1px solid rgba(255,255,255,.1)}
-.fact:first-child{border:0}.fact b{font-size:20px;font-weight:500;white-space:nowrap}.fact span{color:#d5e2ec}
-#line4 a{flex:1 1 0;margin:6px;height:60px;line-height:58px;text-align:center;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.11);color:#fff;font-size:17px;font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
-#foot{display:flex;align-items:center;justify-content:space-between;padding:0 6px 4px 14px;height:48px;flex:none}
-#open{width:44px;height:44px;padding:0;background:none;display:flex;align-items:center;justify-content:center}#open svg{width:24px;height:24px}
-#app.cuts{min-height:760px}
-@media (max-width:900px){.t{padding:14px}#scene{height:28%}.row .rng{visibility:hidden}.fact b{font-size:17px}#dial{width:124px;height:124px}#temp{font-size:60px}#icon svg{width:46px;height:46px}.b{margin:0 8px}.row svg{margin:0 2px}.rng{margin:0 2px 0 4px}#art{width:96px;height:96px;margin-right:14px}#song{font-size:20px}}
+.fact{padding:7px 0;display:flex;justify-content:space-between;align-items:baseline;font-size:16px;font-weight:500;border-top:1px solid rgba(255,255,255,.12)}
+.fact:first-child{border:0}.fact b{font-size:21px;font-weight:600;white-space:nowrap}.fact span{color:var(--soft)}
+#line4 a{flex:1 1 0;margin:7px;height:58px;line-height:58px;text-align:center;border-radius:20px;background:rgba(255,255,255,.14);color:#fff;font-size:17px;font-weight:600;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 10px}
+#line4 a:active{opacity:.6}
+#foot{display:flex;align-items:center;padding:0 6px 0 14px;height:44px;flex:none}#upd{flex:1 1 0;font-size:13px}
+#foot button{width:44px;height:44px;padding:0;background:none;display:flex;align-items:center;justify-content:center}#foot svg{width:23px;height:23px}
+#app.cuts{min-height:730px}
+@media (max-width:900px){.t{padding:14px}#scene{height:28%}.row .rng{visibility:hidden}.fact b{font-size:17px}#dial{width:124px;height:124px}#keys{width:236px;margin-left:12px}.b{margin:0 2px}#art{width:100px;height:100px;margin-right:14px}#hours div:nth-child(n+7){display:none}#hours svg{width:28px;height:28px}#hours b{font-size:18px}}
 @media (max-width:600px){
- body{height:auto;min-height:100%}#app,#app.cuts{height:auto;min-height:0}#scene{height:40%}.line{flex-wrap:wrap;flex:none}.t{width:calc(50% - 12px);min-height:200px}.w2{width:calc(100% - 12px)}#sky{min-height:250px}#clock{font-size:88px}#player,#keys{min-height:180px}#line4 a{flex:1 1 40%}
+ body{height:auto;min-height:100%}#app,#app.cuts{height:auto;min-height:0}#scene{height:40%}
+ .line{flex-wrap:wrap;flex:none}.t{width:calc(50% - 14px);min-height:200px}.w2,.w4{width:calc(100% - 14px)}#sky{min-height:250px}#clock{font-size:88px}
+ #np{flex-direction:column;align-items:stretch}#player{flex:none}#keys{width:auto;margin:14px 0 0}#line4 a{flex:1 1 40%}
 }
 </style>
 <div class="line" id="line2">
-  <div id="player" class="t w2"></div>
-  <div id="keys" class="t w2"></div>
+  <div id="np" class="t w4"><img id="glow" alt="" style="display:none"><div id="shade"></div><div id="player"></div><div id="keys"></div><div id="devs"></div></div>
 </div>
 <div class="line" id="line3">
-  <div class="t w2"><div class="cap">Next hours, temperature and rain</div><div id="hours"></div><p id="wxmsg" class="small">Loading weather…</p></div>
+  <div class="t w2"><div class="cap">Next hours</div><div id="hours"></div><p id="wxmsg" class="small">Loading weather…</p></div>
   <div class="t"><div class="cap">Next days</div><div id="days"></div></div>
-  <div class="t" id="seabox"><div class="cap">Sea at Port Ginesta</div><div id="facts"></div></div>
+  <div class="t" id="seabox"><div class="cap">Sea, Port Ginesta</div><div id="facts"></div></div>
 </div>
 <div class="line" id="line4"></div>
-<div id="foot"><span id="upd" class="small"></span><button id="open" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg></button></div>
+<div id="foot"><span id="upd" class="small"></span><button id="full" aria-label="Full screen" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button id="open" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg></button></div>
 </div>
 
 <style>
 #set{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(4,16,28,.75);overflow:auto;padding:24px 16px}
 #set.on{display:block}
-#set form{max-width:480px;margin:0 auto;background:#fff;color:#14283a;border-radius:18px;padding:24px}
+#set form{max-width:480px;margin:0 auto;background:#fff;color:#14283a;border-radius:26px;padding:24px}
 #set label{display:block;font-weight:600;margin:14px 0 4px}
-#set input{display:block;width:100%;min-height:44px;padding:0 12px;border:1px solid #7b8f9c;border-radius:10px;background:#fff;color:#14283a}
+#set input{display:block;width:100%;min-height:46px;padding:0 14px;border:0;border-radius:12px;background:#e9ebf0;color:#14283a}
 #set label.tick{display:flex;align-items:center;min-height:44px}
 #set .tick input{width:24px;min-height:24px;height:24px;margin:0 12px 0 0}
 #msg{color:#a32817;min-height:24px;margin-top:8px}
-#cancel{background:#dfe8ed;margin-left:10px}
+#set button[type=submit]{background:#0b62d6;color:#fff}#cancel{background:#e4e7ee;margin-left:10px}
 </style>
 <div id="set" role="dialog" aria-modal="true" aria-label="Settings"><form id="form">
   <h2>Settings</h2>
@@ -215,11 +234,12 @@ function mins(iso){return +iso.substr(11,2)*60+ +iso.substr(14,2)}
 function showWeather(w){
   var c=w.current, a=wx(c.weather_code), h='', i, start=0, H=w.hourly, D=w.daily;
   $('icon').innerHTML=icon(a[1],c.is_day); $('temp').textContent=Math.round(c.temperature_2m)+'°';
-  $('feel').textContent=a[0]+', feels like '+Math.round(c.apparent_temperature)+'°';
-  $('hilo').textContent='High '+Math.round(D.temperature_2m_max[0])+'°, low '+Math.round(D.temperature_2m_min[0])+'°';
+  $('feel').textContent=a[0];
+  $('hilo').textContent='H:'+Math.round(D.temperature_2m_max[0])+'°  L:'+Math.round(D.temperature_2m_min[0])+'°';
   for(i=0;i<H.time.length;i++) if(H.time[i]<=c.time) start=i+1;
-  soonList=[]; for(i=start;i<start+13&&i<H.time.length;i+=2) soonList.push({h:H.time[i].substr(11,5),t:H.temperature_2m[i],r:Math.round(H.precipitation_probability[i]||0),c:H.weather_code[i],d:H.is_day[i]});
-  curve();
+  var hh='<div><span>Now</span>'+icon(a[1],c.is_day)+'<i></i><b>'+Math.round(c.temperature_2m)+'°</b></div>'; for(i=start;i<start+13&&i<H.time.length;i+=2){ var pr=Math.round(H.precipitation_probability[i]||0);
+    hh+='<div><span>'+esc(H.time[i].substr(11,5))+'</span>'+icon(wx(H.weather_code[i])[1],H.is_day[i])+'<i>'+(pr>=10?pr+'%':'')+'</i><b>'+Math.round(H.temperature_2m[i])+'°</b></div>' }
+  $('hours').innerHTML=hh;
   var lo=Math.min.apply(null,D.temperature_2m_min.slice(1)), hi=Math.max.apply(null,D.temperature_2m_max.slice(1)), w1=Math.max(1,hi-lo);
   for(i=1;i<5&&i<D.time.length;i++){
     var p=D.time[i].split('-'), n=D.temperature_2m_min[i], x=D.temperature_2m_max[i];
@@ -229,20 +249,6 @@ function showWeather(w){
   $('upd').textContent='Forecast from Open-Meteo, '+c.time.substr(11,5)+'. Not for navigation.';
   sun=[mins(D.sunrise[0]),mins(D.sunset[0])]; tick();
 }
-var soonList=[];
-function curve(){
-  var L=soonList, box=$('hours'), W=box.clientWidth, H, n=L.length, i, h='', pts=[]; if(!n||!W) return;
-  box.innerHTML=''; H=Math.max(118,Math.min(190,box.clientHeight)); var ts=L.map(function(a){return a.t}), lo=Math.min.apply(null,ts), hi=Math.max.apply(null,ts), step=W/n, top=26, room=H-top-72;
-  for(i=0;i<n;i++) pts.push([step*(i+.5), top+(hi-lo<.5?.5:(hi-L[i].t)/(hi-lo))*room]);
-  var d='M'+pts[0]; for(i=1;i<n;i++){ var m=(pts[i-1][0]+pts[i][0])/2; d+='C'+m+' '+pts[i-1][1]+' '+m+' '+pts[i][1]+' '+pts[i] }
-  h='<path d="'+d+'" fill="none" stroke="#ffd166" stroke-width="2.500" stroke-linecap="round"/>';
-  for(i=0;i<n;i++){ var x=pts[i][0], y=pts[i][1];
-    h+='<circle cx="'+x+'" cy="'+y+'" r="4" fill="#ffd166"/><text x="'+x+'" y="'+(y-11)+'" font-size="17" font-weight="600">'+Math.round(L[i].t)+'°</text>'+
-       icon(wx(L[i].c)[1],L[i].d).replace('<svg ','<svg x="'+(x-13)+'" y="'+(H-61)+'" width="26" height="26" ')+
-       '<text x="'+x+'" y="'+(H-20)+'" font-size="14">'+esc(L[i].h)+'</text><text x="'+x+'" y="'+(H-3)+'" font-size="13" fill="#a9d8f2">'+(L[i].r>=5?L[i].r+(step>62?'% rain':'%'):'')+'</text>' }
-  box.innerHTML='<svg width="'+W+'" height="'+H+'" fill="#fff" text-anchor="middle" role="img" aria-label="Temperature for the next hours">'+h+'</svg>';
-}
-var rz; window.addEventListener('resize',function(){ clearTimeout(rz); rz=setTimeout(curve,150) });
 var ROSE=['north','north-east','east','south-east','south','south-west','west','north-west'];
 function showWind(w){
   var c=w.current;
@@ -330,50 +336,55 @@ function told(c){
 function startBody(){ var m=spot(S.music); if(!m) return null; var u='spotify:'+m[1]+':'+m[2]; return m[1]==='track'||m[1]==='episode'?{uris:[u]}:{context_uri:u} }
 function pick(){
   api('GET','/devices',null,function(c,d){
-    var L=(d&&d.devices||[]).filter(function(v){return v.id&&!v.is_restricted}), box=$('devs'); if(!box) return; box.innerHTML='';
-    note=L.length?'Where should it play?':'Open the Spotify app on this iPad or another device, then come back and tap play.'; showSong();
-    L.forEach(function(v){ var b=document.createElement('button'); b.textContent=v.name; b.onclick=function(){ api('PUT','/play?device_id='+encodeURIComponent(v.id),state&&state.item?null:startBody(),told) }; box.appendChild(b) });
+    var L=(d&&d.devices||[]).filter(function(v){return v.id&&!v.is_restricted}), box=$('devs');
+    box.innerHTML='<p>'+(c!==200?'Could not reach Spotify. Try again.':L.length?'Play on':'No device found. Open the Spotify app on this iPad, then try again.')+'</p>';
+    function add(name,go,main){ var b=document.createElement('button'); b.className='pill'+(main?' main':''); b.textContent=name; b.onclick=go; box.appendChild(b) }
+    L.forEach(function(v){ add(v.name,function(){ box.innerHTML=''; api('PUT','/play?device_id='+encodeURIComponent(v.id),state&&state.item?null:startBody(),told) },v.is_active) });
+    if(!L.length) add('Open Spotify',function(){ box.innerHTML=''; location.href='spotify:' },true);
+    add('Cancel',function(){ box.innerHTML='' });
   });
 }
-var KEYS={prev:'<path d="M6 5h3v14H6zM20 5v14L9 12z"/>',play:'<path d="M7 4l14 8-14 8z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',next:'<path d="M15 5h3v14h-3zM4 5l11 7L4 19z"/>',up:'<path d="M10.500 4h3v6.500H20v3h-6.500V20h-3v-6.500H4v-3h6.500z"/>',down:'<path d="M4 10.500h16v3H4z"/>'};
+var KEYS={prev:'<path d="M6 5h3v14H6zM20 5v14L9 12z"/>',play:'<path d="M7 4l14 8-14 8z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',next:'<path d="M15 5h3v14h-3zM4 5l11 7L4 19z"/>',low:'<path d="M4 9h4l6-5v16l-6-5H4z"/>',loud:'<path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8.500a5 5 0 0 1 0 7M18 5.500a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'};
 function key(n,c){return '<svg viewBox="0 0 24 24" fill="'+c+'" aria-hidden="true">'+KEYS[n]+'</svg>'}
 function put(id,c,n,label,color){ return '<button class="b '+c+'" id="'+id+'" aria-label="'+label+'">'+key(n,color||'#fff')+'</button>' }
-var seen=0;
+var seen=0, drag=false;
+function mmss(m){ m=Math.floor(m/1000); return Math.floor(m/60)+':'+two(m%60) }
 function progress(){
   var i=state&&state.item, b=$('fill'); if(!b) return;
   var ms=i&&i.duration_ms?(state.progress_ms||0)+(state.is_playing?Date.now()-seen:0):0;
+  if(i&&i.duration_ms){ ms=Math.min(ms,i.duration_ms); $('t0').textContent=mmss(ms); $('t1').textContent='-'+mmss(i.duration_ms-ms) }
   b.style.width=i&&i.duration_ms?Math.min(100,ms/i.duration_ms*100)+'%':'0';
-  if(i&&i.duration_ms&&ms>i.duration_ms+800&&nextPoll>Date.now()+1500&&nextPoll<Date.now()+11000) nextPoll=Date.now()+1000;
+  if(i&&i.duration_ms&&ms>=i.duration_ms&&state.is_playing&&nextPoll>Date.now()+1500&&nextPoll<Date.now()+11000) nextPoll=Date.now()+1000;
 }
 function showSong(){
   if(!$('song')) return;
   var i=state&&state.item, on=!!(state&&state.is_playing), al=i&&(i.album||i.show), im=al&&al.images&&al.images[al.images.length>1?1:0], v=state&&state.device&&state.device.supports_volume;
   $('song').textContent=i?i.name:'Nothing playing';
   $('who').textContent=i?(i.artists?i.artists.map(function(a){return a.name}).join(', '):(al&&al.name)||''):'Tap play to start your music.';
-  if(im&&/^https:/.test(im.url)){ if($('art').getAttribute('src')!==im.url) $('art').src=im.url; $('art').style.display='' } else $('art').style.display='none';
-  $('pp').innerHTML=key(on?'pause':'play','#10243a'); $('pp').setAttribute('aria-label',on?'Pause':'Play');
-  $('bar').style.display=i?'':'none'; progress();
-  $('where').textContent=note||(state&&state.device?'Playing on '+state.device.name:'');
-  $('vols').style.display=v?'flex':'none'; if(v) $('lev').style.width=state.device.volume_percent+'%';
+  if(im&&/^https:/.test(im.url)){ if($('art').getAttribute('src')!==im.url) { $('art').src=im.url; $('glow').src=im.url } $('art').style.display=$('glow').style.display=''; $('shade').style.display='block' } else { $('art').style.display=$('glow').style.display=$('shade').style.display='none' }
+  $('pp').innerHTML=key(on?'pause':'play','#fff'); $('pp').setAttribute('aria-label',on?'Pause':'Play');
+  $('bar').style.display=i?'':'none'; $('times').style.display=i?'':'none'; progress();
+  $('where').textContent=note||(state&&state.device?(on?'Playing on ':'Paused on ')+state.device.name+' ›':'Choose a device ›');
+  $('vols').style.display=v?'flex':'none'; if(v&&!drag) $('vr').value=state.device.volume_percent;
 }
-function volume(by){
-  var d=state&&state.device; if(!d||!d.supports_volume) return;
-  d.volume_percent=Math.max(0,Math.min(100,d.volume_percent+by)); showSong();
-  api('PUT','/volume?volume_percent='+d.volume_percent,null,told);
+function volume(n){
+  var d=state&&state.device; drag=false; if(!d||!d.supports_volume) return;
+  d.volume_percent=n; api('PUT','/volume?volume_percent='+n,null,told);
 }
 function music(){
   var m=spot(S.music), box=$('player'), K=$('keys'), path=m?m[1]+'/'+m[2]:'';
   if(T&&S.cid){
-    box.innerHTML='<div id="track"><img id="art" alt="" style="display:none"><div><div id="song"></div><div id="who"></div><div id="bar"><div id="fill"></div></div><div id="where" class="small" role="status"></div></div></div><div id="devs"></div>';
-    K.innerHTML='<div class="keyrow">'+put('pv','','prev','Previous')+put('pp','main','play','Play')+put('nx','','next','Next')+'</div><div id="vols" class="keyrow" style="display:none">'+put('vd','lil','down','Quieter')+'<div id="vol"><div id="lev"></div></div>'+put('vu','lil','up','Louder')+'</div>';
+    box.innerHTML='<div id="track"><img id="art" alt="" style="display:none"><div><div id="song"></div><div id="who"></div><div id="bar"><div id="fill"></div></div><div id="times"><span id="t0"></span><span id="t1"></span></div><button id="where"></button></div></div>';
+    K.innerHTML='<div class="keyrow">'+put('pv','','prev','Previous')+put('pp','main','play','Play')+put('nx','','next','Next')+'</div><div id="vols" class="keyrow" style="display:none">'+key('low','#fff')+'<input id="vr" type="range" min="0" max="100" step="5" aria-label="Volume">'+key('loud','#fff')+'</div>';
     $('pv').onclick=function(){api('POST','/previous',null,told)}; $('nx').onclick=function(){api('POST','/next',null,told)};
-    $('vu').onclick=function(){volume(10)}; $('vd').onclick=function(){volume(-10)};
+    $('vr').oninput=function(){drag=true}; $('vr').onchange=function(){volume(+this.value)}; $('where').onclick=pick;
     $('pp').onclick=function(){
       if(state&&state.is_playing) api('PUT','/pause',null,told);
       else if(state&&state.item) api('PUT','/play',null,told); else pick();
     };
     showSong(); nextPoll=0; poll(); return;
   }
+  $('glow').style.display=$('shade').style.display='none'; $('devs').innerHTML='';
   K.innerHTML='<div class="keyrow">'+(canLogin?'<button class="pill main" id="link">Connect Spotify</button>':'')+'<a class="pill" target="_blank" rel="noopener" href="https://open.spotify.com/'+path+'">Open playlist</a></div>';
   if($('link')) $('link').onclick=login;
   if(inClaude) box.innerHTML='<p>The Spotify player and controls show here at the page\'s own web address.</p>';
@@ -410,7 +421,7 @@ $('form').onsubmit=function(e){
     if(cid!==S.cid){ T=null; try{localStorage.removeItem(TK)}catch(e){} }
     S.cid=cid; S.cuts=$('f-cuts').value;
     S.music=link; S.event=$('f-event').value.trim(); S.date=$('f-date').value; S.sea=$('f-sea').checked;
-    save(KEY,S); paint(); curve(); if(changed) music(); refresh(); close();
+    save(KEY,S); paint(); if(changed) music(); refresh(); close();
   }
   if(!city||city===S.city) return done();
   $('msg').textContent='Looking up '+city+'…';
@@ -420,6 +431,11 @@ $('form').onsubmit=function(e){
     S.city=g.name; S.lat=g.latitude; S.lon=g.longitude; done();
   },function(){ $('msg').textContent='Could not look up the city. Check the connection and try again.' });
 };
+
+/* full screen: a button in the browser, nothing needed from the Home Screen icon */
+var alone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode:standalone)').matches), D=document, E=D.documentElement, goFull=E.requestFullscreen||E.webkitRequestFullscreen;
+if(!alone&&goFull) $('full').style.display='';
+$('full').onclick=function(){ if(D.fullscreenElement||D.webkitFullscreenElement) (D.exitFullscreen||D.webkitExitFullscreen).call(D); else { var p=goFull.call(E); if(p&&p['catch']) p['catch'](function(){}) } };
 
 /* keep the screen on where the iPad allows it */
 function awake(){ try{ if(navigator.wakeLock&&!document.hidden) navigator.wakeLock.request('screen')['catch'](function(){}) }catch(e){} }
