@@ -161,13 +161,13 @@ body.night{background:linear-gradient(165deg,#0a1322,#182c4a)}
 
 <script>
 (function(){
-var KEY='home-ipad-v1', S={city:'Viladecans',lat:41.3158,lon:2.0194,music:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',event:'',date:'',sea:true,cid:'',cuts:''};
+var CID='b55ef67523654a4cbaf7d5962b384feb', KEY='home-ipad-v1', S={city:'Viladecans',lat:41.3158,lon:2.0194,music:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',event:'',date:'',sea:true,cid:'',cuts:''};
 var PORT={lat:41.2597,lon:1.9239}, inClaude=/claude/.test(location.hostname), sun=null, last=0;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var old=load(KEY); if(old) for(var k in old) S[k]=old[k];
+var old=load(KEY); if(old) for(var k in old) S[k]=old[k]; if(!S.cid) S.cid=CID;
 function two(n){return (n<10?'0':'')+n}
 var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
 
@@ -406,7 +406,7 @@ $('form').onsubmit=function(e){
   var city=$('f-city').value.trim(), link=$('f-music').value.trim();
   if(link&&!spot(link)){ $('msg').textContent='That is not a Spotify link. In Spotify, use Share, then Copy link.'; return }
   function done(){
-    var cid=$('f-cid').value.trim(), changed=link!==S.music||cid!==S.cid;
+    var cid=$('f-cid').value.trim()||CID, changed=link!==S.music||cid!==S.cid;
     if(cid!==S.cid){ T=null; try{localStorage.removeItem(TK)}catch(e){} }
     S.cid=cid; S.cuts=$('f-cuts').value;
     S.music=link; S.event=$('f-event').value.trim(); S.date=$('f-date').value; S.sea=$('f-sea').checked;
