@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home iPad dashboard</title>
+<meta name="claude:search" content="A full-screen home dashboard for an iPad, like a smart display. It shows a large clock and date, the local weather with the next hours and days, wind and sea conditions for a marina, Spotify playback controls, buttons that open iPad apps, and a countdown. The background is a harbour scene whose sky changes with the time of day. Settings change the city, music, shortcuts and countdown.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Home">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style>
+/* Plain CSS and older JavaScript on purpose, so an old iPad can run it. */
+:root{color-scheme:dark;--sea:#0d3a57;--ink:#fff;--soft:#c9dfec;--sun:#ffd166}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--sea);color:var(--ink);font:16px/1.4 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h2{font-size:17px;font-weight:600;margin:0 0 12px}
+p{margin:0}
+button,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--sun);color:#14283a;font-weight:600;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{min-height:100%;display:flex;flex-direction:column}
+#sky{position:relative;flex:1 0 auto;min-height:300px;overflow:hidden;background:linear-gradient(#174f80,#2f7fae)}
+#sky.dawn{background:linear-gradient(#2d3a6b,#9a4a5c 75%,#c4664a)}
+#sky.dusk{background:linear-gradient(#2b2a5c,#8a3f62 70%,#c25f42)}
+#sky.night{background:linear-gradient(#070f20,#142c4a)}
+#scene{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:20vw;min-height:140px;overflow:visible}
+.stars{opacity:0}.night .stars{opacity:1}
+#stars{position:absolute;top:0;left:0;width:100%;height:60%}
+#boat{animation:bob 7s ease-in-out infinite;transform-origin:760px 150px}
+@keyframes bob{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.4deg)}}
+#top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;padding:28px 36px 0}
+#clock{font-size:150px;font-size:19vmin;line-height:.95;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+#date{font-size:25px;margin-top:8px}
+#count{margin-top:4px;font-size:18px}
+#now{text-align:right;padding-top:8px}
+#nowrow{display:flex;justify-content:flex-end;align-items:center}
+#nowrow svg{width:92px;height:92px;margin-right:12px}
+#temp{font-size:76px;line-height:1;font-weight:600}
+#place{font-size:20px;margin-top:6px}
+#feel{font-size:16px}
+</style>
+<div id="app">
+<div id="sky">
+  <svg id="stars" class="stars" viewBox="0 0 1000 300" preserveAspectRatio="xMidYMid slice" fill="#fff" aria-hidden="true"><circle cx="90" cy="30" r="1.5"/><circle cx="480" cy="40" r="2"/><circle cx="560" cy="120" r="1.3"/><circle cx="640" cy="60" r="1.6"/><circle cx="420" cy="200" r="1.2"/><circle cx="700" cy="190" r="1.8"/><circle cx="880" cy="230" r="1.3"/><circle cx="960" cy="80" r="1.6"/><circle cx="250" cy="250" r="1.4"/><circle cx="540" cy="230" r="1.6"/></svg>
+  <svg id="scene" viewBox="0 0 1000 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 160V118C70 100 120 74 190 80C250 85 280 112 340 110C400 108 440 128 520 134C600 140 640 158 700 160Z" fill="#1d4c66"/>
+    <path d="M0 162V138C60 122 110 118 170 128C240 140 300 134 380 150L430 162Z" fill="#123a52"/>
+    <rect y="158" width="1000" height="42" fill="#0d3a57"/>
+    <path d="M560 168h70M820 172h90M660 184h140M380 180h60M900 188h60" stroke="#3f7d9c" stroke-width="2" stroke-linecap="round"/>
+    <g transform="translate(-190)"><g id="boat">
+      <path d="M758 28V152" stroke="#e8eef2" stroke-width="3"/>
+      <path d="M753 34C740 80 722 116 698 140H753Z" fill="#fffaf0"/>
+      <path d="M753 34C748 80 742 116 734 140H753Z" fill="#dfe6e6"/>
+      <path d="M763 44C782 84 796 114 802 140H763Z" fill="#ffd166"/>
+      <path d="M690 148H820C812 164 800 170 786 170H716C702 168 694 160 690 148Z" fill="#fff"/>
+      <path d="M694 157H815C808 166 799 170 786 170H716C704 168 698 163 694 157Z" fill="#c8402f"/>
+    </g></g>
+  </svg>
+  <div id="top">
+    <div>
+      <div id="clock">--:--</div>
+      <div id="date"></div>
+      <div id="count"></div>
+    </div>
+    <div id="now">
+      <div id="nowrow"><span id="icon"></span><span id="temp">–</span></div>
+      <div id="place"></div>
+      <div id="feel"></div>
+    </div>
+  </div>
+</div>
+<style>
+#band{flex:none;display:flex;padding:14px 20px 12px;background:var(--sea)}
+#band section{flex:1 1 0;padding:8px 16px}
+#hours{display:flex;justify-content:space-between;text-align:center;font-size:16px}
+#hours svg{display:block;width:34px;height:34px;margin:4px auto}
+#hours b{font-size:19px;display:block}
+.row{display:flex;align-items:center;padding:5px 0;font-size:17px}
+.row span:first-child{flex:1}
+.row svg{width:28px;height:28px;margin:0 14px}
+.row b{width:40px;text-align:right}.row i{width:40px;text-align:right;font-style:normal;color:var(--soft)}
+#days{margin-top:12px}
+#searow{display:flex;align-items:center}
+#compass{width:132px;height:132px;flex:none;margin-right:18px}
+#wind{font-size:44px;font-weight:600;line-height:1}
+.fact{display:flex;justify-content:space-between;font-size:17px;padding:5px 0}
+#facts{margin-top:12px}
+#player iframe{display:block;width:100%;height:232px;border:0;border-radius:12px}
+#player a{display:inline-block;background:#1ed760;color:#08210f;font-weight:600;text-decoration:none;border-radius:24px;line-height:48px;padding:0 24px;margin:12px 0}
+#track{display:flex;align-items:center;min-height:96px}
+#art{width:96px;height:96px;border-radius:10px;margin-right:16px;flex:none;background:#0a2d45}
+#song{font-size:20px;font-weight:600;line-height:1.2;max-height:2.4em;overflow:hidden}
+#keys{display:flex;margin:16px 0}
+#keys button{width:64px;height:64px;padding:0;border-radius:50%;margin-right:14px;background:#1c5273}
+#keys #pp{background:#1ed760}
+#keys svg{display:block;width:30px;height:30px;margin:0 auto}
+#devs button{background:#1c5273;color:#fff;margin:6px 8px 0 0}
+#player button.go{margin:12px 10px 0 0}
+#foot{display:flex;flex-wrap:wrap;align-items:center;padding:0 36px 14px}
+#upd{flex:1 1 auto}
+#foot button,#apps a{display:inline-block;min-height:44px;line-height:44px;padding:0 16px;margin:4px 0 0 8px;border-radius:22px;background:#1c5273;color:#fff;font-size:16px;font-weight:600;text-decoration:none}
+@media (max-width:900px){
+ #player iframe{height:152px}#band{flex-wrap:wrap}#band section{flex:1 1 45%}#band section:last-child{flex:1 1 100%}
+}
+@media (max-width:600px){
+ #top{display:block;padding:20px 20px 0}#sky{min-height:480px}#clock{font-size:92px}
+ #now{text-align:left}#nowrow{justify-content:flex-start}#nowrow svg{width:60px;height:60px}#temp{font-size:52px}
+ #band{display:block;padding:10px 4px}#band section{margin-bottom:18px}#foot{padding:0 20px 16px}
+}
+</style>
+<div id="band">
+  <section><h2>Next hours, with chance of rain</h2><div id="hours"></div><div id="days"></div><p id="wxmsg" class="small">Loading weather…</p></section>
+  <section id="seabox"><h2>Port Ginesta</h2>
+    <div id="searow">
+      <svg id="compass" viewBox="0 0 120 120" role="img" aria-label="Wind direction"><circle cx="60" cy="60" r="56" fill="#0a2d45"/><g fill="#c9dfec" font-size="14" text-anchor="middle"><text x="60" y="20">N</text><text x="106" y="65">E</text><text x="60" y="110">S</text><text x="14" y="65">W</text></g><g id="arrow" transform="rotate(0 60 60)"><path d="M60 92L46 40L60 48L74 40Z" fill="#ffd166"/></g></svg>
+      <div><div id="wind">–</div><div id="winddir" class="small"></div></div>
+    </div>
+    <div id="facts"></div>
+    <p class="small">Forecast model data. Don't use it for navigation.</p>
+  </section>
+  <section><h2>Music</h2><div id="player"></div></section>
+</div>
+<div id="foot"><span id="upd" class="small"></span><span id="apps"></span><button id="open">Settings</button></div>
+</div>
+
+<style>
+#set{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(4,16,28,.75);overflow:auto;padding:24px 16px}
+#set.on{display:block}
+#set form{max-width:480px;margin:0 auto;background:#fff;color:#14283a;border-radius:18px;padding:24px}
+#set label{display:block;font-weight:600;margin:14px 0 4px}
+#set input{display:block;width:100%;min-height:44px;padding:0 12px;border:1px solid #7b8f9c;border-radius:10px;background:#fff;color:#14283a}
+#set label.tick{display:flex;align-items:center;min-height:44px}
+#set .tick input{width:24px;min-height:24px;height:24px;margin:0 12px 0 0}
+#msg{color:#a32817;min-height:24px;margin-top:8px}
+#cancel{background:#dfe8ed;margin-left:10px}
+</style>
+<div id="set" role="dialog" aria-modal="true" aria-label="Settings"><form id="form">
+  <h2>Settings</h2>
+  <label for="f-city">Weather city</label><input id="f-city" autocomplete="off">
+  <label for="f-music">Spotify link (playlist, album or artist)</label><input id="f-music" autocomplete="off" placeholder="https://open.spotify.com/playlist/…">
+  <label for="f-cid">Spotify Client ID (turns on play, pause and skip)</label><input id="f-cid" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <p style="font-size:14px">Create it at developer.spotify.com with this redirect address:<br><b id="redir" style="word-break:break-all"></b></p>
+  <label for="f-cuts">Shortcut buttons (names from the Shortcuts app, separated by commas)</label><input id="f-cuts" autocomplete="off" placeholder="Lights off, Good night">
+  <label for="f-event">Countdown name (leave empty to hide)</label><input id="f-event" autocomplete="off">
+  <label for="f-date">Countdown date</label><input id="f-date" type="date">
+  <label class="tick" for="f-sea"><input id="f-sea" type="checkbox">Show Port Ginesta wind and sea</label>
+  <p id="msg" role="status"></p>
+  <button type="submit">Save</button><button type="button" id="cancel">Cancel</button>
+</form></div>
+
+<script>
+(function(){
+var KEY='home-ipad-v1', S={city:'Viladecans',lat:41.3158,lon:2.0194,music:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',event:'',date:'',sea:true,cid:'',cuts:''};
+var PORT={lat:41.2597,lon:1.9239}, inClaude=/claude/.test(location.hostname), sun=null, last=0;
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+function load(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+var old=load(KEY); if(old) for(var k in old) S[k]=old[k];
+function two(n){return (n<10?'0':'')+n}
+var DAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'], MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function get(url,ok,bad){
+  var x=new XMLHttpRequest(); x.open('GET',url); x.timeout=20000;
+  x.onload=function(){var d; try{d=JSON.parse(x.responseText)}catch(e){return bad()} if(x.status===200) ok(d); else bad()};
+  x.onerror=x.ontimeout=bad; try{x.send()}catch(e){bad()}
+}
+
+/* weather code -> [words, drawing] */
+function wx(c){
+  if(c===0) return ['Clear','sun']; if(c<=2) return ['Partly cloudy','part']; if(c===3) return ['Cloudy','cloud'];
+  if(c<=48) return ['Fog','fog']; if(c<=57) return ['Drizzle','rain']; if(c<=67) return ['Rain','rain'];
+  if(c<=77) return ['Snow','snow']; if(c<=82) return ['Showers','rain']; if(c<=86) return ['Snow showers','snow']; return ['Thunderstorm','storm'];
+}
+var CL='<path d="M16 44a10 10 0 0 1 2-19.800a14 14 0 0 1 27-1A10.500 10.500 0 0 1 47 44Z" fill="#eef5f9"/>';
+function icon(kind,day){
+  var orb=day?'<circle cx="32" cy="32" r="15" fill="#ffd166"/>':'<path d="M38 14a19 19 0 1 0 12 30A17 17 0 0 1 38 14Z" fill="#ffe9ad"/>', b;
+  if(kind==='sun') b=orb;
+  else if(kind==='part') b='<g transform="translate(14 -6) scale(.8)">'+orb+'</g>'+CL;
+  else if(kind==='cloud') b=CL;
+  else if(kind==='fog') b=CL+'<path d="M14 51h36M20 58h26" stroke="#c9dfec" stroke-width="3" stroke-linecap="round"/>';
+  else if(kind==='rain') b=CL+'<path d="M22 49l-3 9M33 49l-3 9M44 49l-3 9" stroke="#7cc8f2" stroke-width="3.500" stroke-linecap="round"/>';
+  else if(kind==='snow') b=CL+'<g fill="#fff"><circle cx="21" cy="53" r="3"/><circle cx="32" cy="58" r="3"/><circle cx="43" cy="53" r="3"/></g>';
+  else b=CL+'<path d="M34 42L25 54h7l-3 9 11-13h-7l4-8Z" fill="#ffd166"/>';
+  return '<svg viewBox="0 0 64 64" aria-hidden="true">'+b+'</svg>';
+}
+
+function tick(){
+  var d=new Date(), m=d.getHours()*60+d.getMinutes(), up=sun?sun[0]:480, dn=sun?sun[1]:1080;
+  $('clock').textContent=two(d.getHours())+':'+two(d.getMinutes());
+  $('date').textContent=DAYS[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()];
+  $('sky').className = m<up-40||m>dn+40 ? 'night' : m<up+40 ? 'dawn' : m>dn-40 ? 'dusk' : 'day';
+  var t='', p=/^(\d+)-(\d+)-(\d+)$/.exec(S.date||'');
+  if(S.event&&p){
+    var n=Math.round((Date.UTC(+p[1],p[2]-1,+p[3])-Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+    if(n>=0) t=n===0?S.event+' is today':S.event+' in '+n+(n===1?' day':' days');
+  }
+  $('count').textContent=t;
+}
+function mins(iso){return +iso.substr(11,2)*60+ +iso.substr(14,2)}
+
+function showWeather(w){
+  var c=w.current, a=wx(c.weather_code), h='', i, start=0, H=w.hourly, D=w.daily;
+  $('icon').innerHTML=icon(a[1],c.is_day); $('temp').textContent=Math.round(c.temperature_2m)+'°';
+  $('feel').textContent=a[0]+', feels like '+Math.round(c.apparent_temperature)+'°';
+  for(i=0;i<H.time.length;i++) if(H.time[i]<=c.time) start=i+1;
+  for(i=start;i<start+10&&i<H.time.length;i+=2)
+    h+='<div>'+esc(H.time[i].substr(11,5))+icon(wx(H.weather_code[i])[1],H.is_day[i])+'<b>'+Math.round(H.temperature_2m[i])+'°</b><span class="small">'+Math.round(H.precipitation_probability[i]||0)+'%</span></div>';
+  $('hours').innerHTML=h; h='';
+  for(i=1;i<4&&i<D.time.length;i++){
+    var p=D.time[i].split('-');
+    h+='<div class="row"><span>'+(i===1?'Tomorrow':DAYS[new Date(+p[0],p[1]-1,+p[2]).getDay()])+'</span>'+icon(wx(D.weather_code[i])[1],1)+'<b>'+Math.round(D.temperature_2m_max[i])+'°</b><i>'+Math.round(D.temperature_2m_min[i])+'°</i></div>';
+  }
+  $('days').innerHTML=h; $('wxmsg').textContent='';
+  $('upd').textContent='Weather from Open-Meteo, '+c.time.substr(11,5);
+  sun=[mins(D.sunrise[0]),mins(D.sunset[0])]; tick();
+}
+var ROSE=['north','north-east','east','south-east','south','south-west','west','north-west'];
+function showWind(w){
+  var c=w.current;
+  $('wind').textContent=Math.round(c.wind_speed_10m)+' kn';
+  $('winddir').textContent='from the '+ROSE[Math.round(c.wind_direction_10m/45)%8];
+  $('arrow').setAttribute('transform','rotate('+(+c.wind_direction_10m)+' 60 60)');
+  facts.gust=Math.round(c.wind_gusts_10m)+' kn'; showFacts();
+}
+var facts={};
+function showFacts(){
+  var L=[['Gusts',facts.gust],['Waves',facts.wave],['Sea temperature',facts.temp]], h='';
+  for(var i=0;i<L.length;i++) if(L[i][1]) h+='<div class="fact"><span>'+L[i][0]+'</span><b>'+esc(L[i][1])+'</b></div>';
+  $('facts').innerHTML=h;
+}
+function refresh(){
+  last=Date.now();
+  var key=S.lat+','+S.lon;
+  get('https://api.open-meteo.com/v1/forecast?latitude='+S.lat+'&longitude='+S.lon+'&current=temperature_2m,apparent_temperature,weather_code,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=5',
+    function(w){ if(key===S.lat+','+S.lon) showWeather(w) },
+    function(){ $('wxmsg').textContent=inClaude?'This is the preview inside Claude, where live weather is blocked. It loads once the page has its own web address.':'Could not reach the weather service. Trying again in a minute.'; if(!inClaude) last=Date.now()-14*6e4; });
+  if(!S.sea) return;
+  get('https://api.open-meteo.com/v1/forecast?latitude='+PORT.lat+'&longitude='+PORT.lon+'&current=wind_speed_10m,wind_direction_10m,wind_gusts_10m&wind_speed_unit=kn&timezone=auto',showWind,function(){});
+  get('https://marine-api.open-meteo.com/v1/marine?latitude='+PORT.lat+'&longitude='+PORT.lon+'&current=wave_height,wave_period,sea_surface_temperature&timezone=auto',function(w){
+    var c=w.current;
+    if(c.wave_height!=null) facts.wave=c.wave_height.toFixed(1)+' m'+(c.wave_period!=null?', every '+Math.round(c.wave_period)+' s':'');
+    if(c.sea_surface_temperature!=null) facts.temp=Math.round(c.sea_surface_temperature)+'°';
+    showFacts();
+  },function(){});
+}
+function spot(u){return /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|artist|track|show|episode)\/([A-Za-z0-9]+)/.exec(u||'')}
+/* Spotify login (PKCE, no secret) and playback controls */
+var TK='home-ipad-spotify', T=load(TK), waiting=null, state=null, nextPoll=0, note='';
+var REDIR=location.origin+location.pathname;
+var canLogin=!inClaude&&location.protocol==='https:'&&window.crypto&&crypto.subtle&&window.TextEncoder;
+function b64(a){var t='',i;a=new Uint8Array(a);for(i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function rnd(n){return b64(crypto.getRandomValues(new Uint8Array(n)))}
+function login(){
+  if(!S.cid) return openSet('f-cid');
+  var v=rnd(48), st=rnd(12); save(TK+'-login',{v:v,st:st});
+  crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(h){
+    location.href='https://accounts.spotify.com/authorize?response_type=code&client_id='+encodeURIComponent(S.cid)+'&redirect_uri='+encodeURIComponent(REDIR)+'&scope='+encodeURIComponent('user-read-playback-state user-modify-playback-state user-read-currently-playing')+'&state='+st+'&code_challenge_method=S256&code_challenge='+b64(h);
+  });
+}
+function logout(m){ T=null; state=null; note=m||''; try{localStorage.removeItem(TK)}catch(e){} music() }
+function token(body,cb){
+  var x=new XMLHttpRequest(); x.open('POST','https://accounts.spotify.com/api/token'); x.timeout=20000;
+  x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
+  x.onload=function(){
+    var d={}; try{d=JSON.parse(x.responseText)}catch(e){}
+    if(x.status===200&&d.access_token){ T={a:d.access_token,r:d.refresh_token||(T&&T.r),x:Date.now()+(d.expires_in-60)*1000}; save(TK,T); cb(true) }
+    else { if(x.status===400||x.status===401) logout('Spotify asked you to connect again.'); cb(false) }
+  };
+  x.onerror=x.ontimeout=function(){cb(false)}; x.send(body);
+}
+function auth(cb){
+  if(!T) return cb(false);
+  if(Date.now()<T.x) return cb(true);
+  if(waiting) return waiting.push(cb);
+  waiting=[cb];
+  token('grant_type=refresh_token&refresh_token='+encodeURIComponent(T.r)+'&client_id='+encodeURIComponent(S.cid),function(ok){ var q=waiting; waiting=null; q.forEach(function(f){f(ok)}) });
+}
+function api(method,path,body,cb){
+  auth(function(ok){
+    if(!ok) return cb(0,null);
+    var x=new XMLHttpRequest(); x.open(method,'https://api.spotify.com/v1/me/player'+path); x.timeout=15000;
+    x.setRequestHeader('Authorization','Bearer '+T.a); if(body) x.setRequestHeader('Content-Type','application/json');
+    x.onload=function(){ var d=null; try{d=JSON.parse(x.responseText)}catch(e){}
+      if(x.status===429) nextPoll=Date.now()+1000*(+x.getResponseHeader('Retry-After')||60);
+      if(x.status===401&&T) T.x=0; cb(x.status,d) };
+    x.onerror=x.ontimeout=function(){cb(0,null)}; x.send(body?JSON.stringify(body):null);
+  });
+}
+function poll(){
+  if(!T||document.hidden||Date.now()<nextPoll) return; nextPoll=Date.now()+10000;
+  api('GET','',null,function(c,d){ if(c===200) state=d; else if(c===204) state=null; else return; showSong() });
+}
+function soon(){ nextPoll=0; setTimeout(poll,700) }
+function told(c){
+  if(c>=200&&c<300){ note=''; $('devs').innerHTML=''; soon() }
+  else if(c===404) pick(); else if(c===403){ note='Spotify did not allow that. Check that this account has Premium and is the one that owns the Client ID.'; showSong() }
+  else if(c===429){ note='Too many requests. Spotify needs a short break.'; showSong() }
+  else { note='Could not reach Spotify. Try again.'; showSong() }
+}
+function startBody(){ var m=spot(S.music); if(!m) return null; var u='spotify:'+m[1]+':'+m[2]; return m[1]==='track'||m[1]==='episode'?{uris:[u]}:{context_uri:u} }
+function pick(){
+  api('GET','/devices',null,function(c,d){
+    var L=(d&&d.devices||[]).filter(function(v){return v.id&&!v.is_restricted}), box=$('devs'); if(!box) return; box.innerHTML='';
+    note=L.length?'Where should it play?':'Open the Spotify app on this iPad or another device, then come back and tap play.'; showSong();
+    L.forEach(function(v){ var b=document.createElement('button'); b.textContent=v.name; b.onclick=function(){ api('PUT','/play?device_id='+encodeURIComponent(v.id),state&&state.item?null:startBody(),told) }; box.appendChild(b) });
+  });
+}
+var KEYS={prev:'<path d="M6 5h3v14H6zM20 5v14L9 12z"/>',play:'<path d="M7 4l14 8-14 8z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',next:'<path d="M15 5h3v14h-3zM4 5l11 7L4 19z"/>'};
+function key(n,c){return '<svg viewBox="0 0 24 24" fill="'+c+'" aria-hidden="true">'+KEYS[n]+'</svg>'}
+function showSong(){
+  if(!$('song')) return;
+  var i=state&&state.item, on=!!(state&&state.is_playing), al=i&&(i.album||i.show), im=al&&al.images&&al.images[al.images.length>1?1:0];
+  $('song').textContent=i?i.name:'Nothing playing';
+  $('who').textContent=i?(i.artists?i.artists.map(function(a){return a.name}).join(', '):(al&&al.name)||''):'Tap play to start your music.';
+  if(im&&/^https:/.test(im.url)){ if($('art').getAttribute('src')!==im.url) $('art').src=im.url; $('art').style.display='' } else $('art').style.display='none';
+  $('pp').innerHTML=key(on?'pause':'play','#08210f'); $('pp').setAttribute('aria-label',on?'Pause':'Play');
+  $('where').textContent=note||(state&&state.device?'Playing on '+state.device.name:'');
+}
+function music(){
+  var m=spot(S.music), box=$('player'), path=m?m[1]+'/'+m[2]:'', open='<a target="_blank" rel="noopener" href="https://open.spotify.com/'+path+'">Open in Spotify</a>';
+  if(T&&S.cid){
+    box.innerHTML='<div id="track"><img id="art" alt="" style="display:none"><div><div id="song"></div><div id="who"></div></div></div><div id="keys"><button id="pv" aria-label="Previous song">'+key('prev','#fff')+'</button><button id="pp"></button><button id="nx" aria-label="Next song">'+key('next','#fff')+'</button></div><p id="where" class="small" role="status"></p><div id="devs"></div>';
+    $('pv').onclick=function(){api('POST','/previous',null,told)}; $('nx').onclick=function(){api('POST','/next',null,told)};
+    $('pp').onclick=function(){
+      if(state&&state.is_playing) api('PUT','/pause',null,told);
+      else if(state&&state.item) api('PUT','/play',null,told); else pick();
+    };
+    showSong(); nextPoll=0; poll(); return;
+  }
+  if(inClaude){ box.innerHTML='<p>The Spotify player and controls work once the page has its own web address.</p>'+open; return }
+  box.innerHTML=(m?'<iframe title="Spotify player" src="https://open.spotify.com/embed/'+path+'?theme=0" allow="autoplay; encrypted-media; fullscreen"></iframe>':'')+(note?'<p>'+esc(note)+'</p>':'')+(canLogin?'<button class="go" id="link">Connect Spotify</button>':'')+open;
+  if($('link')) $('link').onclick=login;
+}
+function comeBack(){
+  var q=/[?&]state=([^&]+)/.exec(location.search), code=/[?&]code=([^&]+)/.exec(location.search), L=load(TK+'-login');
+  if(!q) return; try{history.replaceState(null,'',location.pathname); localStorage.removeItem(TK+'-login')}catch(e){}
+  if(!L||decodeURIComponent(q[1])!==L.st||!code){ note='Spotify was not connected.'; return }
+  token('grant_type=authorization_code&code='+code[1]+'&redirect_uri='+encodeURIComponent(REDIR)+'&client_id='+encodeURIComponent(S.cid)+'&code_verifier='+L.v,function(ok){ if(!ok&&!note) note='Spotify was not connected. Try again.'; music() });
+}
+function apps(){
+  var L=[['Spotify','spotify:'],['Apple Music','music://'],['Maps','maps://']];
+  (S.cuts||'').split(',').forEach(function(n){ n=n.trim(); if(n) L.push([n,'shortcuts://run-shortcut?name='+encodeURIComponent(n)]) });
+  $('apps').innerHTML=L.map(function(a){return '<a href="'+esc(a[1])+'">'+esc(a[0])+'</a>'}).join('');
+}
+function paint(){ apps(); $('place').textContent=S.city; $('seabox').style.display=S.sea?'':'none'; tick() }
+
+/* settings */
+function close(){ $('set').className=''; $('open').focus() }
+function openSet(id){
+  $('f-cid').value=S.cid; $('f-cuts').value=S.cuts; $('redir').textContent=REDIR;
+  $('f-city').value=S.city; $('f-music').value=S.music; $('f-event').value=S.event; $('f-date').value=S.date; $('f-sea').checked=S.sea;
+  $('msg').textContent=''; $('set').className='on'; $(id||'f-city').focus();
+}
+$('open').onclick=function(){openSet()};
+$('cancel').onclick=close;
+document.addEventListener('keydown',function(e){ if(e.keyCode===27&&$('set').className) close() });
+$('form').onsubmit=function(e){
+  e.preventDefault();
+  var city=$('f-city').value.trim(), link=$('f-music').value.trim();
+  if(link&&!spot(link)){ $('msg').textContent='That is not a Spotify link. In Spotify, use Share, then Copy link.'; return }
+  function done(){
+    var cid=$('f-cid').value.trim(), changed=link!==S.music||cid!==S.cid;
+    if(cid!==S.cid){ T=null; try{localStorage.removeItem(TK)}catch(e){} }
+    S.cid=cid; S.cuts=$('f-cuts').value;
+    S.music=link; S.event=$('f-event').value.trim(); S.date=$('f-date').value; S.sea=$('f-sea').checked;
+    save(KEY,S); paint(); if(changed) music(); refresh(); close();
+  }
+  if(!city||city===S.city) return done();
+  $('msg').textContent='Looking up '+city+'…';
+  get('https://geocoding-api.open-meteo.com/v1/search?count=1&name='+encodeURIComponent(city),function(r){
+    var g=r.results&&r.results[0];
+    if(!g){ $('msg').textContent='No city found with that name.'; return }
+    S.city=g.name; S.lat=g.latitude; S.lon=g.longitude; done();
+  },function(){ $('msg').textContent='Could not look up the city. Check the connection and try again.' });
+};
+
+/* keep the screen on where the iPad allows it */
+function awake(){ try{ if(navigator.wakeLock&&!document.hidden) navigator.wakeLock.request('screen')['catch'](function(){}) }catch(e){} }
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){ awake(); tick(); nextPoll=0; poll(); if(Date.now()-last>15*6e4) refresh() } });
+document.addEventListener('click',awake);
+
+paint(); comeBack(); music(); refresh(); awake();
+setInterval(function(){ tick(); poll(); if(Date.now()-last>15*6e4) refresh() },1000);
+})();
+</script>
+</body>
+</html>
