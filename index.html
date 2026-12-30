@@ -286,21 +286,22 @@ var REDIR=location.origin+location.pathname;
 var canLogin=!inClaude&&location.protocol==='https:'&&window.crypto&&crypto.subtle&&window.TextEncoder;
 function b64(a){var t='',i;a=new Uint8Array(a);for(i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function rnd(n){return b64(crypto.getRandomValues(new Uint8Array(n)))}
+var SCOPES='streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state user-read-currently-playing';
 function login(){
   if(!S.cid) return openSet('f-cid');
   var v=rnd(48), st=rnd(12); save(TK+'-login',{v:v,st:st});
   crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)).then(function(h){
-    location.href='https://accounts.spotify.com/authorize?response_type=code&client_id='+encodeURIComponent(S.cid)+'&redirect_uri='+encodeURIComponent(REDIR)+'&scope='+encodeURIComponent('user-read-playback-state user-modify-playback-state user-read-currently-playing')+'&state='+st+'&code_challenge_method=S256&code_challenge='+b64(h);
+    location.href='https://accounts.spotify.com/authorize?response_type=code&client_id='+encodeURIComponent(S.cid)+'&redirect_uri='+encodeURIComponent(REDIR)+'&scope='+encodeURIComponent(SCOPES)+'&state='+st+'&code_challenge_method=S256&code_challenge='+b64(h);
   });
 }
-function logout(m){ T=null; state=null; note=m||''; try{localStorage.removeItem(TK)}catch(e){} music() }
+function logout(m){ if(player){ player.disconnect(); player=null } me=''; here=false; T=null; state=null; note=m||''; try{localStorage.removeItem(TK)}catch(e){} music() }
 function token(body,cb){
   var x=new XMLHttpRequest(); x.open('POST','https://accounts.spotify.com/api/token'); x.timeout=20000;
   x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
   x.onload=function(){
     var d={}; try{d=JSON.parse(x.responseText)}catch(e){}
-    if(x.status===200&&d.access_token){ T={a:d.access_token,r:d.refresh_token||(T&&T.r),x:Date.now()+(d.expires_in-60)*1000}; save(TK,T); cb(true) }
-    else { if(x.status===400||x.status===401) logout('Spotify asked you to connect again.'); cb(false) }
+    if(x.status===200&&d.access_token){ T={a:d.access_token,r:d.refresh_token||(T&&T.r),s:d.scope||(T&&T.s)||'',x:Date.now()+(d.expires_in-60)*1000}; save(TK,T); cb(true) }
+    else { if(d.error==='invalid_grant'||d.error==='invalid_client') logout('Spotify asked you to connect again.'); cb(false) }
   };
   x.onerror=x.ontimeout=function(){cb(false)}; x.send(body);
 }
@@ -322,26 +323,94 @@ function api(method,path,body,cb){
     x.onerror=x.ontimeout=function(){cb(0,null)}; x.send(body?JSON.stringify(body):null);
   });
 }
-function poll(){
-  if(!T||document.hidden||Date.now()<nextPoll) return; nextPoll=Date.now()+10000;
-  api('GET','',null,function(c,d){ if(c===200){ state=d; seen=Date.now() } else if(c===204) state=null; else return; showSong() });
+/* This page as a Spotify speaker (Web Playback SDK), so the Spotify app is not needed */
+var HERE=/iPad|iPhone/.test(navigator.userAgent)||navigator.maxTouchPoints>1?'This iPad':'This screen', player=null, me='', here=false, broken='', seq=0, acts=0, misses=0;
+function canStream(){ return !!T&&/streaming/.test(T.s||'') }
+function speaker(){
+  if(player||broken||!canStream()||inClaude) return;
+  if(!window.Spotify){
+    if($('sdk')) return;
+    window.onSpotifyWebPlaybackSDKReady=speaker;
+    var t=document.createElement('script'); t.id='sdk'; t.src='https://sdk.scdn.co/spotify-player.js';
+    t.onerror=function(){ t.parentNode.removeChild(t); setTimeout(speaker,30000) };
+    document.body.appendChild(t); return;
+  }
+  player=new Spotify.Player({name:'Home dashboard',getOAuthToken:function(cb){ auth(function(ok){ if(ok) cb(T.a) }) },enableMediaSession:true});
+  player.addListener('ready',function(e){ me=e.device_id; showSong() });
+  player.addListener('not_ready',function(){ me=''; here=false; nextPoll=0; setTimeout(function(){ if(player&&!me) player.connect() },4000) });
+  player.addListener('player_state_changed',function(p){
+    if(!p||!p.track_window||!p.track_window.current_track){ if(here){ here=false; nextPoll=0 } return }
+    var c=p.track_window.current_track; here=true; seq++; seen=Date.now(); misses=0; if(!p.paused) note='';
+    state={is_playing:!p.paused,progress_ms:p.position,device:{id:me,name:HERE},item:{name:c.name,artists:c.artists,album:c.album,duration_ms:p.duration}};
+    showSong();
+  });
+  player.addListener('autoplay_failed',function(){ note='Tap play once more to start the sound'; showSong() });
+  player.addListener('authentication_error',function(){ if(T) T.x=0; setTimeout(function(){ if(player&&!me) player.connect() },4000) });
+  player.addListener('playback_error',function(){ note='That song did not load. Try the next one.'; showSong() });
+  function dead(){ broken='This iPad cannot play inside the page. Use the Spotify app instead.'; me=''; here=false; player=null; showSong() }
+  player.addListener('initialization_error',dead); player.addListener('account_error',dead);
+  player.connect();
 }
-function soon(){ nextPoll=0; setTimeout(poll,700) }
+/* Safari only allows sound that starts from a tap, so every tap on a control unlocks it */
+function unlock(){ try{ if(player&&player.activateElement) player.activateElement() }catch(e){} }
+
+function poll(){
+  if(!T||document.hidden||Date.now()<nextPoll) return;
+  nextPoll=Date.now()+(here?30000:state&&state.is_playing?4000:8000); var n=seq;
+  api('GET','',null,function(c,d){
+    if(n!==seq) return;               /* a tap happened meanwhile: this answer is old */
+    if(c===200||c===204){
+      if(misses>2) note=''; misses=0;
+      if(here&&(c===204||(d&&d.device&&d.device.id===me))) return;
+      here=false; state=c===200?d:null; seen=Date.now();
+    } else if(c===429) return; else if(++misses>2) note='Reconnecting to Spotify…'; else return;
+    showSong();
+  });
+}
+function soon(ms){ var n=seq; setTimeout(function(){ if(n===seq){ nextPoll=0; poll() } },ms||900) }
 function told(c){
-  if(c>=200&&c<300){ note=''; $('devs').innerHTML=''; soon() }
-  else if(c===404) pick(); else if(c===403){ note='Spotify did not allow that. Check that this account has Premium and is the one that owns the Client ID.'; showSong() }
-  else if(c===429){ note='Too many requests. Spotify needs a short break.'; showSong() }
-  else { note='Could not reach Spotify. Try again.'; showSong() }
+  if(c>=200&&c<300){ note=''; soon(700); soon(2200) }
+  else if(c===404){ if(state) state.is_playing=false; if(me) start(me); else pick() }
+  else { note=c===403?'Spotify did not allow that on this device':c===429?'Too many requests. Spotify needs a short break.':'Could not reach Spotify. Try again.'; showSong(); soon(1200) }
+}
+/* move the music to a device, or start the saved playlist there */
+function start(id){
+  var had=!!(state&&state.item), mine=++acts; seq++; note='Starting…'; showSong();
+  function fresh(){ api('PUT','/play?device_id='+encodeURIComponent(id),startBody(),done) }
+  function done(c){
+    if(c>=200&&c<300){ note=''; soon(900); soon(2500); if(id===me) setTimeout(function(){ if(player&&mine===acts) player.getCurrentState().then(function(p){ if(p&&p.paused&&mine===acts) player.resume() }) },1800) }
+    else if(c===404){ note=''; pick() } else told(c);
+    showSong();
+  }
+  if(had) api('PUT','',{device_ids:[id],play:true},function(c){ if(c===404) fresh(); else done(c) }); else fresh();
+}
+function press(what){
+  unlock(); note='';
+  var on=!!(state&&state.is_playing), live=state&&state.item;
+  if(what==='play'&&!live) return me?start(me):pick();
+  if(!live) return;
+  seq++; acts++;
+  if(what==='play'){                  /* change the button at once, then tell Spotify */
+    state.progress_ms=(state.progress_ms||0)+(on?Date.now()-seen:0); seen=Date.now(); state.is_playing=!on; showSong();
+    if(here) return on?player.pause():player.resume();
+    return api('PUT',on?'/pause':'/play',null,told);
+  }
+  state.progress_ms=0; seen=Date.now(); progress();
+  if(here) return what==='next'?player.nextTrack():player.previousTrack();
+  api('POST',what==='next'?'/next':'/previous',null,told);
 }
 function startBody(){ var m=spot(S.music); if(!m) return null; var u='spotify:'+m[1]+':'+m[2]; return m[1]==='track'||m[1]==='episode'?{uris:[u]}:{context_uri:u} }
 function pick(){
+  var box=$('devs');
+  function add(name,go,main){ var b=document.createElement('button'); b.className='pill'+(main?' main':''); b.textContent=name; b.onclick=function(){ unlock(); box.innerHTML=''; go() }; box.appendChild(b) }
+  box.innerHTML='<p>Looking for devices…</p>';
   api('GET','/devices',null,function(c,d){
-    var L=(d&&d.devices||[]).filter(function(v){return v.id&&!v.is_restricted}), box=$('devs');
-    box.innerHTML='<p>'+(c!==200?'Could not reach Spotify. Try again.':L.length?'Play on':'No device found. Open the Spotify app on this iPad, then try again.')+'</p>';
-    function add(name,go,main){ var b=document.createElement('button'); b.className='pill'+(main?' main':''); b.textContent=name; b.onclick=go; box.appendChild(b) }
-    L.forEach(function(v){ add(v.name,function(){ box.innerHTML=''; api('PUT','/play?device_id='+encodeURIComponent(v.id),state&&state.item?null:startBody(),told) },v.is_active) });
-    if(!L.length) add('Open Spotify',function(){ box.innerHTML=''; location.href='spotify:' },true);
-    add('Cancel',function(){ box.innerHTML='' });
+    var L=(d&&d.devices||[]).filter(function(v){return v.id&&!v.is_restricted&&v.id!==me&&v.name!=='Home dashboard'});
+    box.innerHTML='<p>'+(c!==200?'Could not reach Spotify. Try again.':broken||'Play on')+'</p>';
+    if(me) add(HERE,function(){start(me)},here||!L.length); else if(!canStream()&&canLogin) add(HERE+' (connect once)',login,!L.length);
+    L.forEach(function(v){ add(v.name,function(){start(v.id)},v.is_active&&!here) });
+    if(broken&&!L.length) add('Open Spotify',function(){ location.href='spotify:' },true);
+    add('Cancel',function(){});
   });
 }
 var KEYS={prev:'<path d="M6 5h3v14H6zM20 5v14L9 12z"/>',play:'<path d="M7 4l14 8-14 8z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',next:'<path d="M15 5h3v14h-3zM4 5l11 7L4 19z"/>',low:'<path d="M4 9h4l6-5v16l-6-5H4z"/>',loud:'<path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8.500a5 5 0 0 1 0 7M18 5.500a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'};
@@ -364,8 +433,9 @@ function showSong(){
   if(im&&/^https:/.test(im.url)){ if($('art').getAttribute('src')!==im.url) { $('art').src=im.url; $('glow').src=im.url } $('art').style.display=$('glow').style.display=''; $('shade').style.display='block' } else { $('art').style.display=$('glow').style.display=$('shade').style.display='none' }
   $('pp').innerHTML=key(on?'pause':'play','#fff'); $('pp').setAttribute('aria-label',on?'Pause':'Play');
   $('bar').style.display=i?'':'none'; $('times').style.display=i?'':'none'; progress();
-  $('where').textContent=note||(state&&state.device?(on?'Playing on ':'Paused on ')+state.device.name+' ›':'Choose a device ›');
-  $('vols').style.display=v?'flex':'none'; if(v&&!drag) $('vr').value=state.device.volume_percent;
+  $('where').textContent=note||(state&&state.device?(on?'Playing on ':'Paused on ')+state.device.name+' ›':me?'Ready on '+HERE+' ›':'Choose a device ›');
+  if(!note&&T&&!canStream()&&canLogin) $('where').textContent+='  Tap to add this iPad';
+  $('vols').style.display=v&&!here?'flex':'none'; if(v&&!drag) $('vr').value=state.device.volume_percent;
 }
 function volume(n){
   var d=state&&state.device; drag=false; if(!d||!d.supports_volume) return;
@@ -376,13 +446,9 @@ function music(){
   if(T&&S.cid){
     box.innerHTML='<div id="track"><img id="art" alt="" style="display:none"><div><div id="song"></div><div id="who"></div><div id="bar"><div id="fill"></div></div><div id="times"><span id="t0"></span><span id="t1"></span></div><button id="where"></button></div></div>';
     K.innerHTML='<div class="keyrow">'+put('pv','','prev','Previous')+put('pp','main','play','Play')+put('nx','','next','Next')+'</div><div id="vols" class="keyrow" style="display:none">'+key('low','#fff')+'<input id="vr" type="range" min="0" max="100" step="5" aria-label="Volume">'+key('loud','#fff')+'</div>';
-    $('pv').onclick=function(){api('POST','/previous',null,told)}; $('nx').onclick=function(){api('POST','/next',null,told)};
+    $('pv').onclick=function(){press('prev')}; $('nx').onclick=function(){press('next')}; $('pp').onclick=function(){press('play')};
     $('vr').oninput=function(){drag=true}; $('vr').onchange=function(){volume(+this.value)}; $('where').onclick=pick;
-    $('pp').onclick=function(){
-      if(state&&state.is_playing) api('PUT','/pause',null,told);
-      else if(state&&state.item) api('PUT','/play',null,told); else pick();
-    };
-    showSong(); nextPoll=0; poll(); return;
+    showSong(); nextPoll=0; poll(); speaker(); return;
   }
   $('glow').style.display=$('shade').style.display='none'; $('devs').innerHTML='';
   K.innerHTML='<div class="keyrow">'+(canLogin?'<button class="pill main" id="link">Connect Spotify</button>':'')+'<a class="pill" target="_blank" rel="noopener" href="https://open.spotify.com/'+path+'">Open playlist</a></div>';
