@@ -124,6 +124,8 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 #when{position:relative;display:flex;justify-content:flex-end;padding:0 8px 4px}
 #when button{min-height:44px;height:44px;padding:0 3px;background:none;color:#fff;font-size:13px}
 #when span{display:block;padding:5px 10px;border-radius:14px;background:rgba(6,18,34,.55)}#when .on span{background:#fff;color:#10243a}
+#mapfoot{position:relative;display:flex;align-items:center;justify-content:space-between}
+#key{margin-left:14px;width:132px;font-size:11px;line-height:1.2;font-weight:700;text-shadow:0 1px 3px rgba(5,15,30,.8)}#key div{height:6px;border-radius:3px;margin-bottom:3px;border:1px solid rgba(255,255,255,.35)}#key span{display:flex;justify-content:space-between}
 #hours{display:flex;justify-content:space-between;text-align:center;margin:auto 0}
 #hours svg{display:block;width:34px;height:34px;margin:5px auto 0}
 #hours span{display:block;font-size:15px;font-weight:600;color:var(--soft)}#hours i{display:block;height:18px;font-size:13px;line-height:18px;font-style:normal;font-weight:600;color:#8fdcff}#hours b{font-size:21px;font-weight:600}
@@ -141,7 +143,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 #foot{display:flex;align-items:center;padding:0 6px 0 14px;height:44px;flex:none}#upd{flex:1 1 0;font-size:13px}
 #foot button{width:44px;height:44px;padding:0;background:none;display:flex;align-items:center;justify-content:center}#foot svg{width:23px;height:23px}
 #app.cuts{min-height:730px}
-@media (max-width:900px){.t{padding:14px}#scene{height:28%}.row .rng{visibility:hidden}.fact b{font-size:17px}#dial{width:124px;height:124px}.b{width:48px;margin:0}#art{margin-right:14px}#hours div:nth-child(n+7){display:none}#hours svg{width:28px;height:28px}#hours b{font-size:18px}}
+@media (max-width:900px){#key{display:none}#mapfoot{justify-content:flex-end}.t{padding:14px}#scene{height:28%}.row .rng{visibility:hidden}.fact b{font-size:17px}#dial{width:124px;height:124px}.b{width:48px;margin:0}#art{margin-right:14px}#hours div:nth-child(n+7){display:none}#hours svg{width:28px;height:28px}#hours b{font-size:18px}}
 @media (max-width:600px){
  body{height:auto;min-height:100%}#app,#app.cuts{height:auto;min-height:0}#scene{height:40%}
  .line{flex-wrap:wrap;flex:none}.t{width:calc(50% - 14px);min-height:200px}.w2,.w4{width:calc(100% - 14px)}#sky{min-height:250px}#clock{font-size:88px}
@@ -150,7 +152,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 </style>
 <div class="line" id="line2">
   <div id="np" class="t w2"><img id="glow" alt="" style="display:none"><div id="shade"></div><div id="player"></div><div id="keys"></div><div id="devs"></div></div>
-  <div id="mapbox" class="t w2"><canvas id="map" role="img" aria-label="Animated wind map of the coast from Vilanova to Barcelona"></canvas><div id="maptop"><div class="cap">Wind map</div><div id="mapsay"></div></div><div id="when"></div></div>
+  <div id="mapbox" class="t w2"><canvas id="map" role="img" aria-label="Animated wind map of the coast from Vilanova to Barcelona"></canvas><div id="maptop"><div class="cap">Wind map</div><div id="mapsay"></div></div><div id="mapfoot"><div id="key" role="img" aria-label="Colour scale from 0 to 40 knots"><div></div><span><i style="font-style:normal">0</i><i style="font-style:normal">10</i><i style="font-style:normal">20</i><i style="font-style:normal">30</i><i style="font-style:normal">40 kn</i></span></div><div id="when"></div></div></div>
 </div>
 <div class="line" id="line3">
   <div class="t w2"><div class="cap">Next hours</div><div id="hours"></div><p id="wxmsg" class="small">Loading weather…</p></div>
@@ -535,6 +537,7 @@ function mapPick(h){
   if(!port) return;
   var t=Date.now()/1000+h*3600, i=0; while(i<port.time.length-1&&port.time[i+1]<=t) i++;
   field=grid.map(function(g){ var a=(g.wind_direction_10m[i]+180)*Math.PI/180, k=g.wind_speed_10m[i]; return [Math.sin(a)*k,-Math.cos(a)*k] });
+  tint=null;
   var d=new Date(port.time[i]*1000), dir=port.wind_direction_10m[i];
   $('mapsay').textContent=(h?DAYS[d.getDay()].substr(0,3)+' '+two(d.getHours())+':00, ':'')+Math.round(port.wind_speed_10m[i])+' kn from the '+ROSE[Math.round(dir/45)%8];
   port.dir=dir; if(calm) mapStill();
@@ -548,16 +551,27 @@ function windAt(x,y){
 function mapBase(){
   var c=$('map'), W=c.clientWidth, H=c.clientHeight, R=Math.min(2,window.devicePixelRatio||1); if(!W||!H) return false;
   if(base&&W===MW&&H===MH) return true;
-  MW=W; MH=H; sc=W/(SPAN*KX); c.width=W*R; c.height=H*R; c.getContext('2d').setTransform(R,0,0,R,0,0);
+  tint=null; MW=W; MH=H; sc=W/(SPAN*KX); c.width=W*R; c.height=H*R; c.getContext('2d').setTransform(R,0,0,R,0,0);
   base=document.createElement('canvas'); base.width=W*R; base.height=H*R; var g=base.getContext('2d'), p, i; g.scale(R,R);
-  var sea=g.createLinearGradient(0,0,0,H); sea.addColorStop(0,'#1b5279'); sea.addColorStop(1,'#0f3454'); g.fillStyle=sea; g.fillRect(0,0,W,H);
   g.beginPath(); for(i=0;i<COAST.length;i++){ p=px(COAST[i][0],COAST[i][1]); g.lineTo(p[0],p[1]) } p=px(1.0,42.2); g.lineTo(p[0],p[1]); p=px(3.0,42.2); g.lineTo(p[0],p[1]); g.closePath();
-  g.fillStyle='#35596a'; g.fill(); g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=1.200; g.stroke();
+  g.fillStyle='rgba(18,26,34,.2)'; g.fill(); g.strokeStyle='rgba(15,22,30,.75)'; g.lineWidth=1.400; g.stroke();
   dots=[]; for(i=0;i<Math.round(W*H/1100);i++) dots.push(drop({},true));
   return true;
 }
 function drop(d,any){ d.x=Math.random()*MW; d.y=Math.random()*MH; d.t=[]; d.n=any?Math.random()*90:0; return d }
-function shade(k){ return k<10?'#d5f1ff':k<18?'#8ff0c4':k<27?'#ffd84d':'#ff8a70' }
+/* wind colours in the style of Windy: [m/s, r, g, b] */
+var SCALE=[[0,98,113,183],[1,57,97,159],[3,74,148,169],[5,77,141,123],[7,83,165,83],[9,53,159,53],[11,167,157,81],[13,159,127,58],[15,161,108,92],[17,129,58,78],[19,175,80,136],[21,117,74,147],[24,109,97,163],[27,68,105,141],[29,92,144,152],[36,125,68,165],[46,231,215,215]];
+function shade(kn){
+  var v=Math.min(45.99,kn*.5144), i=0; while(SCALE[i+1][0]<=v) i++;
+  var a=SCALE[i], b=SCALE[i+1], f=(v-a[0])/(b[0]-a[0]); return [1,2,3].map(function(n){ return Math.round(a[n]+(b[n]-a[n])*f) });
+}
+var tint=null;
+function mapTint(){
+  tint=document.createElement('canvas'); tint.width=64; tint.height=32; var g=tint.getContext('2d'), im=g.createImageData(64,32), x, y, o=0, w, c;
+  for(y=0;y<32;y++) for(x=0;x<64;x++){ w=windAt((x+.5)/64*MW,(y+.5)/32*MH); c=shade(Math.sqrt(w[0]*w[0]+w[1]*w[1])); im.data[o++]=c[0]; im.data[o++]=c[1]; im.data[o++]=c[2]; im.data[o++]=255 }
+  g.putImageData(im,0,0);
+}
+(function(){ var c=[],k; for(k=0;k<=40;k+=2) c.push('rgb('+shade(k)+')'); $('key').firstChild.style.background='linear-gradient(90deg,'+c.join(',')+')' })();
 function step(){
   dots.forEach(function(d){
     if(++d.n>90||d.x<-20||d.y<-20||d.x>MW+20||d.y>MH+20) drop(d);
@@ -566,13 +580,15 @@ function step(){
   });
 }
 function mapDraw(){
-  var g=$('map').getContext('2d'), p, i; g.clearRect(0,0,MW,MH); g.drawImage(base,0,0,MW,MH);
-  if(field){ g.lineCap='round'; g.lineWidth=1.700;
-    dots.forEach(function(d){ var a=Math.min(1,d.n/12,(90-d.n)/12), t=d.t, m=(t.length>>2)*2; if(t.length<4||a<=0) return; g.strokeStyle=shade(d.k);
-      g.globalAlpha=a*.3; g.beginPath(); g.moveTo(t[0],t[1]); for(i=2;i<=m;i+=2) g.lineTo(t[i],t[i+1]); g.stroke();
-      g.globalAlpha=a*.9; g.beginPath(); g.moveTo(t[m],t[m+1]); for(i=m+2;i<t.length;i+=2) g.lineTo(t[i],t[i+1]); g.lineTo(d.x,d.y); g.stroke() });
+  var g=$('map').getContext('2d'), p, i; if(field&&!tint) mapTint();
+  if(tint) g.drawImage(tint,0,0,MW,MH); else { g.fillStyle='#39619f'; g.fillRect(0,0,MW,MH) }
+  g.drawImage(base,0,0,MW,MH);
+  if(field){ g.lineCap='round'; g.lineWidth=1.600; g.strokeStyle='#fff';
+    dots.forEach(function(d){ var a=Math.min(1,d.n/12,(90-d.n)/12), t=d.t, m=(t.length>>2)*2; if(t.length<4||a<=0) return;
+      g.globalAlpha=a*.28; g.beginPath(); g.moveTo(t[0],t[1]); for(i=2;i<=m;i+=2) g.lineTo(t[i],t[i+1]); g.stroke();
+      g.globalAlpha=a*.8; g.beginPath(); g.moveTo(t[m],t[m+1]); for(i=m+2;i<t.length;i+=2) g.lineTo(t[i],t[i+1]); g.lineTo(d.x,d.y); g.stroke() });
     g.globalAlpha=1; }
-  g.font='600 12px -apple-system,Inter,system-ui,sans-serif'; g.fillStyle='rgba(255,255,255,.85)'; g.shadowColor='rgba(5,15,30,.8)'; g.shadowBlur=4;
+  g.font='600 12px -apple-system,Inter,system-ui,sans-serif'; g.fillStyle='#fff'; g.shadowColor='rgba(5,15,30,.8)'; g.shadowBlur=4;
   TOWNS.forEach(function(t){ p=px(t[1],t[2]); g.beginPath(); g.arc(p[0],p[1],2.500,0,7); g.fill(); g.fillText(t[0],p[0]+7,p[1]+4) });
   p=px(PORT.lon,PORT.lat); g.fillStyle='#ffd84d'; g.beginPath(); g.arc(p[0],p[1],5,0,7); g.fill(); g.fillStyle='#fff'; g.fillText('Port Ginesta',p[0]+9,p[1]+15);
   if(field&&port&&port.dir!=null){ g.save(); g.translate(p[0],p[1]); g.rotate(port.dir*Math.PI/180); g.fillStyle='#ffd84d'; g.beginPath(); g.moveTo(0,-10); g.lineTo(-7,-27); g.lineTo(0,-23); g.lineTo(7,-27); g.closePath(); g.fill(); g.restore() }
