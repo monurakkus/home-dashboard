@@ -100,8 +100,10 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 #where{min-height:44px;padding:0 0 0 1px;background:none;color:rgba(255,255,255,.9);font-size:13px;line-height:1.25;font-weight:600;text-align:left;flex:1 1 0;overflow:hidden}
 #ctl{display:flex;align-items:center}#side{flex:1 1 0}
 #devs:empty{display:none}
-#devs{position:absolute;left:0;top:0;right:0;bottom:0;margin:0;padding:12px 18px;background:rgba(24,28,40,.97);display:flex;flex-wrap:wrap;align-items:center;align-content:center;overflow:auto}
-#devs p{width:100%;font-size:17px;font-weight:600;margin:0 6px 4px}
+#devs{position:absolute;z-index:2;left:0;top:0;right:0;bottom:0;margin:0;padding:10px 14px;background:#1b2030;display:flex;flex-wrap:wrap;align-items:center;align-content:center;overflow:auto}
+#devs .pill{min-height:44px;line-height:44px;padding:0 20px;margin:4px;font-size:16px}#devs .pill:disabled{opacity:.6}
+#devs p{width:100%;font-size:17px;font-weight:600;margin:0 6px 2px}
+#devs p.hint{font-size:13px;font-weight:500;color:var(--soft);margin:4px 6px 0}
 .keyrow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap}
 .b{width:56px;height:56px;min-height:0;padding:0;margin:0 3px;border-radius:50%;background:none;color:#fff;display:flex;align-items:center;justify-content:center;flex:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .15s,background .15s}
 .b svg{display:block;width:32px;height:32px}.b.main svg{width:44px;height:44px}
@@ -305,7 +307,7 @@ function login(){
     location.href='https://accounts.spotify.com/authorize?response_type=code&client_id='+encodeURIComponent(S.cid)+'&redirect_uri='+encodeURIComponent(REDIR)+'&scope='+encodeURIComponent(SCOPES)+'&state='+st+'&code_challenge_method=S256&code_challenge='+b64(h);
   });
 }
-function logout(m){ if(player){ player.disconnect(); player=null } me=''; here=false; T=null; state=null; note=m||''; try{localStorage.removeItem(TK)}catch(e){} music() }
+function logout(m){ account=''; if(player){ player.disconnect(); player=null } me=''; here=false; T=null; state=null; note=m||''; try{localStorage.removeItem(TK)}catch(e){} music() }
 function token(body,cb){
   var x=new XMLHttpRequest(); x.open('POST','https://accounts.spotify.com/api/token'); x.timeout=20000;
   x.setRequestHeader('Content-Type','application/x-www-form-urlencoded');
@@ -326,7 +328,7 @@ function auth(cb){
 function api(method,path,body,cb){
   auth(function(ok){
     if(!ok) return cb(0,null);
-    var x=new XMLHttpRequest(); x.open(method,'https://api.spotify.com/v1/me/player'+path); x.timeout=15000;
+    var x=new XMLHttpRequest(); x.open(method,'https://api.spotify.com/v1/me'+(path==='@me'?'':'/player'+path)); x.timeout=15000;
     x.setRequestHeader('Authorization','Bearer '+T.a); if(body) x.setRequestHeader('Content-Type','application/json');
     x.onload=function(){ var d=null; try{d=JSON.parse(x.responseText)}catch(e){}
       if(x.status===429) nextPoll=Date.now()+1000*(+x.getResponseHeader('Retry-After')||60);
@@ -411,18 +413,36 @@ function press(what){
   api('POST',what==='next'?'/next':'/previous',null,told);
 }
 function startBody(){ var m=spot(S.music); if(!m) return null; var u='spotify:'+m[1]+':'+m[2]; return m[1]==='track'||m[1]==='episode'?{uris:[u]}:{context_uri:u} }
+var account='', pickTimer=0;
 function pick(){
-  var box=$('devs');
-  function add(name,go,main){ var b=document.createElement('button'); b.className='pill'+(main?' main':''); b.textContent=name; b.onclick=function(){ unlock(); box.innerHTML=''; go() }; box.appendChild(b) }
-  box.innerHTML='<p>Looking for devices…</p>';
-  api('GET','/devices',null,function(c,d){
-    var L=(d&&d.devices||[]).filter(function(v){return v.id&&!v.is_restricted&&v.id!==me&&v.name!=='Home dashboard'});
-    box.innerHTML='<p>'+(c!==200?'Could not reach Spotify. Try again.':broken||'Play on')+'</p>';
+  var box=$('devs'), shown='', now=null;
+  clearTimeout(pickTimer); box.innerHTML='<p>Looking for devices…</p>';
+  function shut(){ clearTimeout(pickTimer); box.innerHTML='' }
+  function add(name,go,main){ var b=document.createElement('button'); b.className='pill'+(main?' main':''); b.textContent=name; if(go) b.onclick=function(){ unlock(); shut(); go() }; else b.disabled=true; box.appendChild(b) }
+  function draw(c,L){
+    var key=JSON.stringify([c,L,me,here,broken,account]); if(key===shown) return; shown=key; box.innerHTML='';
+    var p=document.createElement('p'); p.textContent=c!==200?'Could not reach Spotify. Trying again…':broken||'Play on'; box.appendChild(p);
     if(me) add(HERE,function(){start(me)},here||!L.length); else if(!canStream()&&canLogin) add(HERE+' (connect once)',login,!L.length);
-    L.forEach(function(v){ add(v.name,function(){start(v.id)},v.is_active&&!here) });
+    L.forEach(function(v){ if(v.locked) add(v.name+' (locked by Spotify)'); else add(v.name,function(){start(v.id)},v.on&&!here) });
     if(broken&&!L.length) add('Open Spotify',function(){ location.href='spotify:' },true);
-    add('Cancel',function(){});
-  });
+    add('Close',function(){});
+    var q=document.createElement('p'); q.className='hint'; q.textContent=(account?'Spotify account: '+account+'. ':'')+'Phone missing? Play a song on it with this same account.'; box.appendChild(q);
+  }
+  /* keep looking while the list is open: phones appear a few seconds after they start playing */
+  function look(){
+    api('GET','/devices',null,function(c,d){
+      api('GET','',null,function(c2,s2){
+        if(!box.firstChild) return;
+        now=c2===200&&s2?s2.device:null;
+        var L=(d&&d.devices||[]).slice();
+        if(now&&now.name&&!L.some(function(v){return v.name===now.name})) L.push(now);
+        L=L.filter(function(v){return v.id!==me&&v.name!=='Home dashboard'}).map(function(v){ return {id:v.id,name:v.name||'Unnamed device',on:!!v.is_active,locked:!v.id||!!v.is_restricted} });
+        draw(c,L); clearTimeout(pickTimer); pickTimer=setTimeout(function(){ if(box.firstChild) look() },3000);
+      });
+    });
+  }
+  look();
+  if(!account) api('GET','@me',null,function(c,d){ if(c===200&&d) account=d.display_name||d.id||'' });
 }
 var KEYS={prev:'<path d="M6 5h3v14H6zM20 5v14L9 12z"/>',play:'<path d="M7 4l14 8-14 8z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',next:'<path d="M15 5h3v14h-3zM4 5l11 7L4 19z"/>',low:'<path d="M4 9h4l6-5v16l-6-5H4z"/>',loud:'<path d="M2 9h4l6-5v16l-6-5H2z"/><path d="M15 8.500a5 5 0 0 1 0 7M18 5.500a9 9 0 0 1 0 13" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'};
 function key(n,c){return '<svg viewBox="0 0 24 24" fill="'+c+'" aria-hidden="true">'+KEYS[n]+'</svg>'}
