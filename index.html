@@ -58,7 +58,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 #temp{font-size:58px;line-height:1;font-weight:300;letter-spacing:-.03em;margin-left:-3px}
 #icon svg{display:block;width:44px;height:44px;margin:-2px -4px 0 auto}
 #feel,#hilo{font-size:16px;font-weight:600;line-height:1.3}
-#wxtop{display:flex;justify-content:space-between}#wxr{text-align:right}
+#temp,#inside{display:inline-block;vertical-align:bottom}#inside{font-size:16px;font-weight:600;line-height:1.3;margin:0 0 5px 16px;padding-left:14px;border-left:1px solid rgba(255,255,255,.3)}#inside{white-space:pre}#inside:empty{display:none}#wxtop{display:flex;justify-content:space-between}#wxr{text-align:right}
 #hours{border-top:1px solid rgba(255,255,255,.22);padding-top:7px}#wxmsg:empty{display:none}#wx .small{color:#fff}
 </style>
 <div id="app">
@@ -81,7 +81,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
   </svg>
     <div><div id="date"></div><div id="clock">--:--</div><div id="count"></div></div>
   </div>
-  <div class="t w2" id="wx"><div id="wxtop"><div><div id="place" class="cap"></div><div id="temp">–</div></div><div id="wxr"><div id="icon"></div><div id="feel"></div><div id="hilo"></div></div></div><div id="hours"></div><p id="wxmsg" class="small">Loading weather…</p></div>
+  <div class="t w2" id="wx"><div id="wxtop"><div><div id="place" class="cap"></div><div id="temp">–</div><div id="inside"></div></div><div id="wxr"><div id="icon"></div><div id="feel"></div><div id="hilo"></div></div></div><div id="hours"></div><p id="wxmsg" class="small">Loading weather…</p></div>
 </div>
 <style>
 #np{padding:14px 18px}
@@ -141,7 +141,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 #cuts{display:flex;flex-wrap:wrap;flex:1 1 0;min-height:0;margin:8px -5px -5px;overflow:auto;align-content:stretch}
 #cuts a,#cuts button{flex:1 1 calc(25% - 10px);min-width:calc(25% - 10px);min-height:56px;margin:5px;padding:6px;border-radius:18px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;line-height:1.15;font-weight:600;text-align:center;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 #cuts a:active,#cuts button:active{opacity:.6;transform:scale(.97)}#cuts svg{width:26px;height:26px;margin-bottom:5px;flex:none}#cuts.many svg{width:21px;height:21px;margin-bottom:3px}
-#cuts a.on{background:#ffd84d;color:#1d2433}
+#cuts .on{background:#ffd84d;color:#1d2433}#cuts .away{opacity:.45}#cuts small{font-size:11px;font-weight:500;line-height:1.1}#cuts.many a,#cuts.many button{min-height:52px;padding:3px 5px;font-size:13px;line-height:1.1}#cuts.many .away svg{display:none}#cuts .wait{opacity:.7}#homemsg:empty{display:none}#cutbox{position:relative}#homemsg{position:absolute;right:18px;top:16px;max-width:78%;margin:0;text-align:right;font-size:13px;color:#ffe08a}
 #foot{display:flex;align-items:center;padding:0 6px 0 14px;height:44px;flex:none}#upd{flex:1 1 0;font-size:13px}
 #foot button{width:44px;height:44px;padding:0;background:none;display:flex;align-items:center;justify-content:center}#foot svg{width:23px;height:23px}
 @media (max-width:900px){#key{display:none}#mapfoot{justify-content:flex-end}.t{padding:14px}#scene{height:28%}.row .rng{visibility:hidden}.fact b{font-size:17px}.b{width:48px;margin:0}#art{margin-right:14px}#hours div:nth-child(n+7){display:none}#temp{font-size:58px}}
@@ -156,7 +156,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
   <div id="mapbox" class="t w2"><canvas id="map" role="img" aria-label="Animated wind map around Port Ginesta. Drag to move, pinch to zoom."></canvas><div id="maptop"><div class="cap">Wind map</div><div id="mapsay"></div></div><div id="zoom"><button id="home" aria-label="Back to Port Ginesta" style="visibility:hidden"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="mapfoot"><div id="key" role="img" aria-label="Colour scale from 0 to 40 knots"><div></div><span><i style="font-style:normal">0</i><i style="font-style:normal">10</i><i style="font-style:normal">20</i><i style="font-style:normal">30</i><i style="font-style:normal">40 kn</i></span></div><div id="when"></div></div></div>
 </div>
 <div class="line" id="line3">
-  <div class="t w2" id="cutbox"><div class="cap">Shortcuts</div><div id="cuts"></div></div>
+  <div class="t w2" id="cutbox"><div class="cap">Home</div><p id="homemsg" class="small" role="status"></p><div id="cuts"></div></div>
   <div class="t"><div class="cap">Next days</div><div id="days"></div></div>
   <div class="t" id="seabox"><div class="cap">Sea, Port Ginesta</div><div id="facts"></div></div>
 </div>
@@ -184,6 +184,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
   <label for="f-cid">Spotify Client ID (turns on play, pause and skip)</label><input id="f-cid" autocomplete="off" autocapitalize="off" spellcheck="false">
   <p style="font-size:14px">Create it at developer.spotify.com with this redirect address:<br><b id="redir" style="word-break:break-all"></b></p>
   <label for="f-cuts">Shortcut buttons (names from the Shortcuts app, separated by commas)</label><input id="f-cuts" autocomplete="off" placeholder="Lights off, Good night">
+  <label for="f-code">Home code (turns on Smart Life buttons and room temperature)</label><input id="f-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
   <label for="f-event">Countdown name (leave empty to hide)</label><input id="f-event" autocomplete="off">
   <label for="f-date">Countdown date</label><input id="f-date" type="date">
   <label for="f-dim">Dim the screen to 50% when nobody touches it</label><select id="f-dim"><option value="0">Never</option><option value="1">After 1 minute</option><option value="2">After 2 minutes</option><option value="5">After 5 minutes</option><option value="10">After 10 minutes</option></select>
@@ -195,7 +196,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 
 <script>
 (function(){
-var CID='b55ef67523654a4cbaf7d5962b384feb', KEY='home-ipad-v1', S={city:'Viladecans',lat:41.3158,lon:2.0194,music:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',event:'',date:'',sea:true,cid:'',cuts:'',dim:2};
+var CID='b55ef67523654a4cbaf7d5962b384feb', KEY='home-ipad-v1', S={city:'Viladecans',lat:41.3158,lon:2.0194,music:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',event:'',date:'',sea:true,cid:'',cuts:'',code:'',dim:2};
 var PORT={lat:41.2597,lon:1.9239}, inClaude=/claude/.test(location.hostname), sun=null, last=0;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
@@ -505,18 +506,50 @@ function glyph(n){ return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hid
 function guess(n){ n=n.toLowerCase();
   return /night|sleep|bed|noche|dormir|gece|uyku/.test(n)?'moon':/movie|film|tv|cine|pel[ií]cula|dizi/.test(n)?'film':/morning|wake|sun|ma[ñn]ana|sabah|günayd/.test(n)?'sun':
     /\boff\b|apaga|kapat|kapal|söndür/.test(n)?'off':/light|lamp|bulb|luz|luces|l[áa]mpara|ışık|isik|lamba/.test(n)?'bulb':/home|house|leav|casa|\bev\b|eve/.test(n)?'home':'bolt' }
+var HELPER='https://auwlrqkdfktrbqkzsqub.supabase.co/functions/v1/home', house=null, homeAt=0, stop='', busy={}, asked=0;
+function ask(body,cb){
+  var x=new XMLHttpRequest(); x.open('POST',HELPER); x.timeout=20000;
+  x.setRequestHeader('Content-Type','application/json'); x.setRequestHeader('x-home-code',S.code);
+  x.onload=function(){ var d=null; try{d=JSON.parse(x.responseText)}catch(e){} cb(x.status,d||{}) };
+  x.onerror=x.ontimeout=function(){ cb(0,{}) }; try{x.send(JSON.stringify(body))}catch(e){ cb(0,{}) }
+}
+function trouble(c){ return c===401?'The home code is not right. Check it in settings.':c===429?'Too many wrong codes. Try again in 10 minutes.':c===503?'The home helper is not set up yet.':c===502?'Smart Life did not answer.':'Could not reach your home.' }
+function homeRead(fresh){
+  if(!S.code||(stop&&!fresh)) return;
+  homeAt=Date.now(); var n=++asked;
+  ask(fresh?{fresh:true}:{},function(c,d){
+    if(n!==asked) return;
+    if(c!==200){ stop=c===401?'x':''; $('homemsg').textContent=trouble(c); $('inside').textContent=''; return }
+    stop=''; house=d; $('homemsg').textContent=''; showHome();
+  });
+}
+function showHome(){
+  $('inside').textContent=house&&house.live&&house.temp!=null?'Inside '+house.temp.toFixed(1)+'°'+(house.hum!=null?'\nHumidity '+house.hum+'%':''):'';
+  apps();
+}
+function flip(i){
+  var d=house.items[i]; if(!d||busy[d.id]) return;
+  if(!d.online){ $('homemsg').textContent=''; homeRead(1); setTimeout(function(){ if(house&&house.items[i]&&!house.items[i].online) $('homemsg').textContent=d.name+' is offline. Check that it has power.' },1500); return }
+  var to=!d.on; busy[d.id]=1; asked++; d.on=to; $('homemsg').textContent=''; apps();
+  ask({id:d.id,on:to},function(c){
+    delete busy[d.id]; d.on=c===200?to:!to; apps();
+    if(c!==200) $('homemsg').textContent=trouble(c); else homeAt=Date.now()-5*6e4+4000;
+  });
+}
 function apps(){
-  var L=(S.cuts||'').split(',').map(function(n){return n.trim()}).filter(Boolean), box=$('cuts');
-  box.className=L.length>4?'many':'';
-  box.innerHTML=L.map(function(n){ return '<a href="shortcuts://run-shortcut?name='+encodeURIComponent(n).replace(/'/g,'%27')+'">'+glyph(guess(n))+'<span>'+esc(n)+'</span></a>' }).join('')+(L.length<4?'<button id="addcut">'+glyph('add')+'<span>'+(L.length?'Add':'Add your shortcuts')+'</span></button>':'');
-  if($('addcut')) $('addcut').onclick=function(){ openSet('f-cuts') };
+  var L=(S.cuts||'').split(',').map(function(n){return n.trim()}).filter(Boolean), box=$('cuts'), M=house&&house.items||[], N=L.length+M.length;
+  box.className=N>4?'many':'';
+  box.innerHTML=M.map(function(d,i){ return '<button data-i="'+i+'" aria-pressed="'+d.on+'" class="'+(d.online?(d.on?'on':''):'away')+(busy[d.id]?' wait':'')+'">'+glyph(d.plug?(guess(d.name)==='bolt'?'off':guess(d.name)):'bulb')+'<span>'+esc(d.name.replace(/\s*\(.*\)$/,''))+'</span>'+(d.online?'':'<small>Offline</small>')+'</button>' }).join('')+
+    L.map(function(n){ return '<a href="shortcuts://run-shortcut?name='+encodeURIComponent(n).replace(/'/g,'%27')+'">'+glyph(guess(n))+'<span>'+esc(n)+'</span></a>' }).join('')+(N<4?'<button id="addcut">'+glyph('add')+'<span>'+(N?'Add':'Add your home code')+'</span></button>':'');
+  [].forEach.call(box.querySelectorAll('[data-i]'),function(b){ b.onclick=function(){ flip(+b.getAttribute('data-i')) } });
+  if($('addcut')) $('addcut').onclick=function(){ openSet(S.code?'f-cuts':'f-code') };
 }
 function paint(){ apps(); $('place').textContent=S.city; $('seabox').style.display=$('mapbox').style.display=S.sea?'':'none'; tick() }
 
 /* settings */
 function close(){ $('set').className=''; $('open').focus() }
 function openSet(id){
-  $('f-dim').value=String(S.dim); $('f-cid').value=S.cid; $('f-cuts').value=S.cuts; $('redir').textContent=REDIR;
+  $('f-dim').value=String(S.dim); $('f-cid').value=S.cid; $('f-cuts').value=S.cuts; $('f-code').value=S.code||''; $('redir').textContent=REDIR;
   $('f-city').value=S.city; $('f-music').value=S.music; $('f-event').value=S.event; $('f-date').value=S.date; $('f-sea').checked=S.sea;
   $('msg').textContent=''; $('set').className='on'; $(id||'f-city').focus();
 }
@@ -530,9 +563,9 @@ $('form').onsubmit=function(e){
   function done(){
     var cid=$('f-cid').value.trim()||CID, changed=link!==S.music||cid!==S.cid;
     if(cid!==S.cid){ T=null; try{localStorage.removeItem(TK)}catch(e){} }
-    S.cid=cid; S.cuts=$('f-cuts').value; S.dim=+$('f-dim').value; touched();
+    S.cid=cid; S.cuts=$('f-cuts').value; if($('f-code').value.trim()!==S.code){ S.code=$('f-code').value.trim(); house=null; stop=''; $('inside').textContent=''; $('homemsg').textContent='' } S.dim=+$('f-dim').value; touched();
     S.music=link; S.event=$('f-event').value.trim(); S.date=$('f-date').value; S.sea=$('f-sea').checked;
-    save(KEY,S); paint(); if(changed) music(); refresh(); if(calm) mapStill(); close();
+    save(KEY,S); paint(); if(changed) music(); refresh(); homeRead(1); if(calm) mapStill(); close();
   }
   if(!city||city===S.city) return done();
   $('msg').textContent='Looking up '+city+'…';
@@ -702,12 +735,12 @@ function dimmer(){ if(S.dim&&Date.now()-lastTouch>S.dim*6e4) $('dim').className=
 
 /* keep the screen on where the iPad allows it */
 function awake(){ try{ if(navigator.wakeLock&&!document.hidden) navigator.wakeLock.request('screen')['catch'](function(){}) }catch(e){} }
-document.addEventListener('visibilitychange',function(){ if(!document.hidden){ awake(); tick(); nextPoll=0; poll(); if(Date.now()-last>15*6e4) refresh() } });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){ awake(); tick(); nextPoll=0; poll(); if(Date.now()-last>15*6e4) refresh(); if(Date.now()-homeAt>6e4) homeRead() } });
 document.addEventListener('click',awake);
 
-mapPick(0); homeBtn(); mapBase(); paint(); comeBack(); music(); refresh(); awake();
+mapPick(0); homeBtn(); mapBase(); paint(); comeBack(); music(); refresh(); homeRead(); awake();
 if(calm){ mapStill(); window.addEventListener('resize',mapStill) } else requestAnimationFrame(mapLoop);
-setInterval(function(){ tick(); dimmer(); poll(); if(Date.now()-last>15*6e4) refresh() },1000);
+setInterval(function(){ tick(); dimmer(); poll(); if(Date.now()-last>15*6e4) refresh(); if(!document.hidden&&Date.now()-homeAt>5*6e4) homeRead() },1000);
 })();
 </script>
 </body>
