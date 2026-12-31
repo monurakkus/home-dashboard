@@ -162,7 +162,10 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 #set label.tick{display:flex;align-items:center;min-height:44px}
 #set .tick input{width:24px;min-height:24px;height:24px;margin:0 12px 0 0}
 #msg{color:#a32817;min-height:24px;margin-top:8px}
-#set button[type=submit]{background:#0b62d6;color:#fff}#cancel{background:#e4e7ee;margin-left:10px}
+#set button[type=submit]{background:#0b62d6;color:#fff}#set select{display:block;width:100%;min-height:46px;padding:0 14px;border:0;border-radius:12px;background:#e9ebf0;color:#14283a;font:inherit;font-size:16px;-webkit-appearance:none;appearance:none}
+#dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:99;transition:opacity .25s}
+#dim.on{opacity:.5;transition:opacity 2s}
+#cancel{background:#e4e7ee;margin-left:10px}
 </style>
 <div id="set" role="dialog" aria-modal="true" aria-label="Settings"><form id="form">
   <h2>Settings</h2>
@@ -173,14 +176,16 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
   <label for="f-cuts">Shortcut buttons (names from the Shortcuts app, separated by commas)</label><input id="f-cuts" autocomplete="off" placeholder="Lights off, Good night">
   <label for="f-event">Countdown name (leave empty to hide)</label><input id="f-event" autocomplete="off">
   <label for="f-date">Countdown date</label><input id="f-date" type="date">
+  <label for="f-dim">Dim the screen to 50% when nobody touches it</label><select id="f-dim"><option value="0">Never</option><option value="1">After 1 minute</option><option value="2">After 2 minutes</option><option value="5">After 5 minutes</option><option value="10">After 10 minutes</option></select>
   <label class="tick" for="f-sea"><input id="f-sea" type="checkbox">Show Port Ginesta wind and sea</label>
   <p id="msg" role="status"></p>
   <button type="submit">Save</button><button type="button" id="cancel">Cancel</button>
 </form></div>
+<div id="dim" aria-hidden="true"></div>
 
 <script>
 (function(){
-var CID='b55ef67523654a4cbaf7d5962b384feb', KEY='home-ipad-v1', S={city:'Viladecans',lat:41.3158,lon:2.0194,music:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',event:'',date:'',sea:true,cid:'',cuts:''};
+var CID='b55ef67523654a4cbaf7d5962b384feb', KEY='home-ipad-v1', S={city:'Viladecans',lat:41.3158,lon:2.0194,music:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',event:'',date:'',sea:true,cid:'',cuts:'',dim:2};
 var PORT={lat:41.2597,lon:1.9239}, inClaude=/claude/.test(location.hostname), sun=null, last=0;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
@@ -471,7 +476,7 @@ function paint(){ apps(); $('place').textContent=S.city; $('seabox').style.displ
 /* settings */
 function close(){ $('set').className=''; $('open').focus() }
 function openSet(id){
-  $('f-cid').value=S.cid; $('f-cuts').value=S.cuts; $('redir').textContent=REDIR;
+  $('f-dim').value=String(S.dim); $('f-cid').value=S.cid; $('f-cuts').value=S.cuts; $('redir').textContent=REDIR;
   $('f-city').value=S.city; $('f-music').value=S.music; $('f-event').value=S.event; $('f-date').value=S.date; $('f-sea').checked=S.sea;
   $('msg').textContent=''; $('set').className='on'; $(id||'f-city').focus();
 }
@@ -485,7 +490,7 @@ $('form').onsubmit=function(e){
   function done(){
     var cid=$('f-cid').value.trim()||CID, changed=link!==S.music||cid!==S.cid;
     if(cid!==S.cid){ T=null; try{localStorage.removeItem(TK)}catch(e){} }
-    S.cid=cid; S.cuts=$('f-cuts').value;
+    S.cid=cid; S.cuts=$('f-cuts').value; S.dim=+$('f-dim').value; touched();
     S.music=link; S.event=$('f-event').value.trim(); S.date=$('f-date').value; S.sea=$('f-sea').checked;
     save(KEY,S); paint(); if(changed) music(); refresh(); close();
   }
@@ -503,13 +508,19 @@ var alone=navigator.standalone||(window.matchMedia&&matchMedia('(display-mode:st
 if(!alone&&goFull) $('full').style.display='';
 $('full').onclick=function(){ if(D.fullscreenElement||D.webkitFullscreenElement) (D.exitFullscreen||D.webkitExitFullscreen).call(D); else { var p=goFull.call(E); if(p&&p['catch']) p['catch'](function(){}) } };
 
+/* dim after a while without touches; any touch brings the light back and still works as a tap */
+var lastTouch=Date.now();
+function touched(){ lastTouch=Date.now(); $('dim').className='' }
+['touchstart','mousedown','mousemove','keydown'].forEach(function(n){ document.addEventListener(n,touched,true) });
+function dimmer(){ if(S.dim&&Date.now()-lastTouch>S.dim*6e4) $('dim').className='on' }
+
 /* keep the screen on where the iPad allows it */
 function awake(){ try{ if(navigator.wakeLock&&!document.hidden) navigator.wakeLock.request('screen')['catch'](function(){}) }catch(e){} }
 document.addEventListener('visibilitychange',function(){ if(!document.hidden){ awake(); tick(); nextPoll=0; poll(); if(Date.now()-last>15*6e4) refresh() } });
 document.addEventListener('click',awake);
 
 paint(); comeBack(); music(); refresh(); awake();
-setInterval(function(){ tick(); poll(); if(Date.now()-last>15*6e4) refresh() },1000);
+setInterval(function(){ tick(); dimmer(); poll(); if(Date.now()-last>15*6e4) refresh() },1000);
 })();
 </script>
 </body>
