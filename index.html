@@ -187,7 +187,6 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
   <label for="f-music">Spotify link (playlist, album or artist)</label><input id="f-music" autocomplete="off" placeholder="https://open.spotify.com/playlist/…">
   <label for="f-cid">Spotify Client ID (turns on play, pause and skip)</label><input id="f-cid" autocomplete="off" autocapitalize="off" spellcheck="false">
   <p style="font-size:14px">Create it at developer.spotify.com with this redirect address:<br><b id="redir" style="word-break:break-all"></b></p>
-  <label for="f-cuts">Shortcut buttons (names from the Shortcuts app, separated by commas)</label><input id="f-cuts" autocomplete="off" placeholder="Lights off, Good night">
   <label for="f-code">Home code (turns on Smart Life buttons and room temperature)</label><input id="f-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
   <div id="looksbox" style="display:none"><h3 style="margin:22px 0 4px">Home buttons</h3><div id="looks"></div></div>
   <label for="f-event">Countdown name (leave empty to hide)</label><input id="f-event" autocomplete="off">
@@ -201,7 +200,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 
 <script>
 (function(){
-var CID='b55ef67523654a4cbaf7d5962b384feb', KEY='home-ipad-v1', S={city:'Viladecans',lat:41.3158,lon:2.0194,music:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',event:'',date:'',sea:true,cid:'',cuts:'',code:'',looks:{},dim:2};
+var CID='b55ef67523654a4cbaf7d5962b384feb', KEY='home-ipad-v1', S={city:'Viladecans',lat:41.3158,lon:2.0194,music:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',event:'',date:'',sea:true,cid:'',code:'',dim:2};
 var PORT={lat:41.2597,lon:1.9239}, inClaude=/claude/.test(location.hostname), sun=null, last=0;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
@@ -533,7 +532,9 @@ function homeRead(fresh){
   ask(fresh?{fresh:true}:{},function(c,d){
     if(n!==asked) return;
     if(c!==200){ stop=c===401?'x':''; $('homemsg').textContent=trouble(c); $('inside').textContent=''; return }
-    stop=''; house=d; $('homemsg').textContent=''; showHome();
+    stop=''; house=d; $('homemsg').textContent='';
+    if(S.looks){ var any=0; d.items.forEach(function(x){ if(x.look) any=1 }); if(!any){ draft=S.looks; saveLooks() } draft={}; delete S.looks; delete S.cuts; save(KEY,S) }
+    showHome();
   });
 }
 function showHome(){
@@ -551,8 +552,13 @@ function flip(i){
 }
 var ICONS=['bulb','pendant','desk','floor','strip','kitchen','film','sofa','bed','plug','home','moon','sun','off','bolt'];
 var ICONWORD={bulb:'Bulb',pendant:'Ceiling lamp',desk:'Desk lamp',floor:'Floor lamp',strip:'Light strip',kitchen:'Kitchen',film:'TV',sofa:'Sofa',bed:'Bed',plug:'Plug',home:'Home',moon:'Moon',sun:'Sun',off:'Power',bolt:'Bolt'};
-function look(d){ var k=(S.looks||{})[d.id]||{}; return {n:k.n||d.name.replace(/\s*\(.*\)$/,''), i:GLYPH[k.i]?k.i:d.plug?(guess(d.name)==='bolt'?'plug':guess(d.name)):'bulb', h:!!k.h} }
+function look(d){ var k=d.look||{}; return {n:k.n||d.name.replace(/\s*\(.*\)$/,''), i:GLYPH[k.i]?k.i:d.plug?(guess(d.name)==='bolt'?'plug':guess(d.name)):'bulb', h:!!k.h} }
 var draft={};
+function saveLooks(){
+  var L=[], M=house&&house.items||[], same=1;
+  M.forEach(function(d){ var k=draft[d.id]; if(!k) return; if(!d.look||d.look.n!==k.n||d.look.i!==k.i||d.look.h!==k.h) same=0; d.look=k; L.push({id:d.id,n:k.n,i:k.i,h:k.h}) });
+  if(L.length&&!same) ask({looks:L},function(c){ if(c!==200) $('homemsg').textContent='The new names were not saved. Try again.' });
+}
 function drawLooks(){
   var M=house&&house.items||[]; draft={};
   $('looksbox').style.display=M.length?'':'none';
@@ -569,20 +575,20 @@ function drawLooks(){
   });
 }
 function apps(){
-  var L=(S.cuts||'').split(',').map(function(n){return n.trim()}).filter(Boolean), box=$('cuts'), M=house&&house.items||[], N=L.length+M.filter(function(d){ return !look(d).h }).length;
+  var box=$('cuts'), M=house&&house.items||[], N=M.filter(function(d){ return !look(d).h }).length;
   $('editcuts').style.display=M.length?'':'none';
   box.className=N>4?'many':'';
   box.innerHTML=M.map(function(d,i){ var k=look(d); return k.h?'':'<button data-i="'+i+'" aria-pressed="'+d.on+'" class="'+(d.online?(d.on?'on':''):'away')+(busy[d.id]?' wait':'')+'">'+glyph(k.i)+'<span>'+esc(k.n)+'</span>'+(d.online?'':'<small>Offline</small>')+'</button>' }).join('')+
-    L.map(function(n){ return '<a href="shortcuts://run-shortcut?name='+encodeURIComponent(n).replace(/'/g,'%27')+'">'+glyph(guess(n))+'<span>'+esc(n)+'</span></a>' }).join('')+(N<4?'<button id="addcut">'+glyph('add')+'<span>'+(N?'Add':'Add your home code')+'</span></button>':'');
+    (S.code?'':'<button id="addcut">'+glyph('add')+'<span>Add your home code</span></button>');
   [].forEach.call(box.querySelectorAll('[data-i]'),function(b){ b.onclick=function(){ flip(+b.getAttribute('data-i')) } });
-  if($('addcut')) $('addcut').onclick=function(){ openSet(S.code?'f-cuts':'f-code') };
+  if($('addcut')) $('addcut').onclick=function(){ openSet('f-code') };
 }
 function paint(){ apps(); $('place').textContent=S.city; $('seabox').style.display=$('mapbox').style.display=S.sea?'':'none'; tick() }
 
 /* settings */
 function close(){ $('set').className=''; $('open').focus() }
 function openSet(id){
-  $('f-dim').value=String(S.dim); $('f-cid').value=S.cid; $('f-cuts').value=S.cuts; $('f-code').value=S.code||''; drawLooks(); $('redir').textContent=REDIR;
+  $('f-dim').value=String(S.dim); $('f-cid').value=S.cid; $('f-code').value=S.code||''; drawLooks(); $('redir').textContent=REDIR;
   $('f-city').value=S.city; $('f-music').value=S.music; $('f-event').value=S.event; $('f-date').value=S.date; $('f-sea').checked=S.sea;
   $('msg').textContent=''; $('set').className='on'; $(id||'f-city').focus();
 }
@@ -597,7 +603,7 @@ $('form').onsubmit=function(e){
   function done(){
     var cid=$('f-cid').value.trim()||CID, changed=link!==S.music||cid!==S.cid;
     if(cid!==S.cid){ T=null; try{localStorage.removeItem(TK)}catch(e){} }
-    S.cid=cid; S.cuts=$('f-cuts').value; if($('f-code').value.trim()!==S.code){ S.code=$('f-code').value.trim(); house=null; stop=''; $('inside').textContent=''; $('homemsg').textContent='' } S.dim=+$('f-dim').value; if(!S.looks) S.looks={}; for(var q in draft) S.looks[q]=draft[q]; touched();
+    S.cid=cid; if($('f-code').value.trim()!==S.code){ S.code=$('f-code').value.trim(); house=null; stop=''; $('inside').textContent=''; $('homemsg').textContent='' } S.dim=+$('f-dim').value; delete S.cuts; delete S.looks; saveLooks(); touched();
     S.music=link; S.event=$('f-event').value.trim(); S.date=$('f-date').value; S.sea=$('f-sea').checked;
     save(KEY,S); paint(); if(changed) music(); refresh(); homeRead(1); if(calm) mapStill(); close();
   }
