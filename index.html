@@ -61,7 +61,14 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 #icon svg{display:block;width:44px;height:44px;margin:-2px -4px 0 auto}
 #feel,#hilo{font-size:16px;font-weight:600;line-height:1.3}
 #room{display:none}.room #room{display:flex;width:17.500%;width:calc(17.500% - 14px)}.room #sky{width:32.500%;width:calc(32.500% - 14px);padding:20px 22px}.room #clock{font-size:86px;font-size:12.300vmin}.room #date{font-size:18px}
-#intemp{font-size:48px;line-height:1;white-space:nowrap}#room b{display:block;font-size:30px;font-weight:600;line-height:1.1}#room .hum{font-size:15px;font-weight:500;color:var(--soft)}
+#intemp{font-size:48px;line-height:1;white-space:nowrap}#room b{display:block;font-size:38px;font-weight:600;line-height:1.1;letter-spacing:-.02em}
+/* colour of the inside tile follows the room: cool, right, warm */
+#room.cool{background:linear-gradient(#1b4aa8,#3a78dc)}#room.warm{background:linear-gradient(#a8201a,#d9482f)}
+#room.right{background:linear-gradient(#ffdd6e,#f7b23c);color:#2b1d05}.night #room.right{background:linear-gradient(#6b4a12,#a06c1a);color:#fff}
+#room.cool .cap,#room.right .cap,#room.warm .cap{color:inherit}
+#feelin{font-size:15px;font-weight:600;line-height:1.3}#room .hum{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:14px;font-weight:600;line-height:1.25}
+#humbar{position:relative;height:6px;border-radius:3px;margin-top:5px;background:rgba(255,255,255,.3)}#room.right #humbar{background:rgba(43,29,5,.2)}.night #room.right #humbar{background:rgba(255,255,255,.3)}
+#humbar i{position:absolute;left:40%;width:20%;top:0;height:6px;background:currentColor;opacity:.45}#humbar u{position:absolute;top:-3px;width:12px;height:12px;margin-left:-6px;border-radius:6px;background:currentColor}
 #wxtop{display:flex;justify-content:space-between}#wxr{text-align:right}
 #hours{border-top:1px solid rgba(255,255,255,.22);padding-top:7px}#wxmsg:empty{display:none}#wx .small{color:#fff}
 </style>
@@ -85,7 +92,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
   </svg>
     <div><div id="date"></div><div id="clock">--:--</div><div id="count"></div></div>
   </div>
-  <div class="t" id="room"><div class="cap">Inside</div><div id="intemp"></div><div><span class="hum">Humidity</span><b id="inhum"></b></div></div>
+  <div class="t" id="room"><div class="cap">Inside</div><div><div id="intemp"></div><div id="feelin"></div></div><div id="humbox"><div class="hum"><span>Humidity</span><span id="humsay"></span></div><b id="inhum"></b><div id="humbar" aria-hidden="true"><i></i><u></u></div></div></div>
   <div class="t w2" id="wx"><div id="wxtop"><div><div id="place" class="cap"></div><div id="temp">–</div></div><div id="wxr"><div id="icon"></div><div id="feel"></div><div id="hilo"></div></div></div><div id="hours"></div><p id="wxmsg" class="small">Loading weather…</p></div>
 </div>
 <style>
@@ -149,7 +156,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 #cuts .on{background:#ffd84d;color:#1d2433}#cuts .away{opacity:.45}#cuts small{font-size:11px;font-weight:500;line-height:1.1}#cuts.many a,#cuts.many button{min-height:52px;padding:3px 5px;font-size:13px;line-height:1.1}#cuts.many .away svg{display:none}#cuts .wait{opacity:.7}#homemsg:empty{display:none}#cutbox{position:relative}#editcuts{position:absolute;right:6px;top:3px;width:44px;height:44px;padding:0;background:none;display:flex;align-items:center;justify-content:center;opacity:.75}#editcuts svg{width:19px;height:19px}#homemsg{position:absolute;right:50px;top:16px;max-width:68%;margin:0;text-align:right;font-size:13px;color:#ffe08a}
 #foot{display:flex;align-items:center;padding:0 6px 0 14px;height:44px;flex:none}#upd{flex:1 1 0;font-size:13px}
 #foot button{width:44px;height:44px;padding:0;background:none;display:flex;align-items:center;justify-content:center}#foot svg{width:23px;height:23px}
-@media (max-width:900px){.room #sky{padding:14px 16px}.room #clock{font-size:70px;font-size:9.200vw}.room #date{font-size:15px}#intemp{font-size:35px}#room b{font-size:24px}#key{display:none}#mapfoot{justify-content:flex-end}.t{padding:14px}#scene{height:28%}.row .rng{visibility:hidden}.fact b{font-size:17px}.b{width:48px;margin:0}#art{margin-right:14px}#hours div:nth-child(n+7){display:none}#temp{font-size:35px}}
+@media (max-width:900px){.room #sky{padding:14px 16px}.room #clock{font-size:70px;font-size:9.200vw}.room #date{font-size:15px}#intemp{font-size:35px}#room b{font-size:30px}#feelin,#room .hum{font-size:13px}#key{display:none}#mapfoot{justify-content:flex-end}.t{padding:14px}#scene{height:28%}.row .rng{visibility:hidden}.fact b{font-size:17px}.b{width:48px;margin:0}#art{margin-right:14px}#hours div:nth-child(n+7){display:none}#temp{font-size:35px}}
 @media (max-width:600px){
  body{height:auto;min-height:100%}#app{height:auto;min-height:0}#scene{height:40%}
  .line{flex-wrap:wrap;flex:none}.t{width:calc(50% - 14px);min-height:200px}.w2,.w4{width:calc(100% - 14px)}#sky{min-height:250px}#clock{font-size:88px}.room #sky{width:calc(100% - 14px)}.room #clock{font-size:88px}.room #date{font-size:21px}.room #room{width:calc(100% - 14px);min-height:0;flex-direction:row;align-items:center}
@@ -307,7 +314,7 @@ function spot(u){return /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|
 var TK='home-ipad-spotify', T=load(TK), waiting=null, state=null, nextPoll=0, note='';
 var REDIR=location.origin+location.pathname;
 /* new version: look every 10 minutes and load it, but never while music plays on this screen or settings are open */
-var VER='2027-01-01-2', looked=0;
+var VER='2027-01-01-3', looked=0;
 function reload(v){ location.replace(REDIR+'?v='+encodeURIComponent(v)) }
 function newer(){
   looked=Date.now(); if(inClaude||location.protocol!=='https:') return;
@@ -554,7 +561,12 @@ function homeRead(fresh){
 }
 function showRoom(){
   var h=S.code&&house, ok=h&&h.live&&h.temp!=null; $('line1').className=h?'line room':'line';
-  $('intemp').innerHTML=ok?h.temp.toFixed(1)+'°':'–'; $('inhum').textContent=ok&&h.hum!=null?h.hum+'%':'–';
+  $('intemp').innerHTML=ok?h.temp.toFixed(1)+'°':'–'; var wet=ok&&h.hum!=null;
+  /* 20 to 25 degrees and 40 to 60 % count as comfortable */
+  var k=!ok?'':h.temp<20?'cool':h.temp>25?'warm':'right';
+  $('room').className='t '+k; $('feelin').textContent={cool:'Cool',right:'Comfortable',warm:'Too warm'}[k]||'';
+  $('inhum').textContent=wet?h.hum+'%':'–'; $('humsay').textContent=!wet?'':h.hum<40?'Dry':h.hum>60?'Humid':'Good';
+  $('humbar').style.display=wet?'':'none'; if(wet) $('humbar').lastChild.style.left=Math.max(5,Math.min(95,h.hum))+'%';
 }
 function showHome(){
   showRoom();
