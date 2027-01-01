@@ -141,7 +141,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 #cuts{display:flex;flex-wrap:wrap;flex:1 1 0;min-height:0;margin:8px -5px -5px;overflow:auto;align-content:stretch}
 #cuts a,#cuts button{flex:1 1 calc(25% - 10px);min-width:calc(25% - 10px);min-height:56px;margin:5px;padding:6px;border-radius:18px;background:rgba(255,255,255,.14);color:#fff;font-size:14px;line-height:1.15;font-weight:600;text-align:center;text-decoration:none;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 #cuts a:active,#cuts button:active{opacity:.6;transform:scale(.97)}#cuts svg{width:26px;height:26px;margin-bottom:5px;flex:none}#cuts.many svg{width:21px;height:21px;margin-bottom:3px}
-#cuts .on{background:#ffd84d;color:#1d2433}#cuts .away{opacity:.45}#cuts small{font-size:11px;font-weight:500;line-height:1.1}#cuts.many a,#cuts.many button{min-height:52px;padding:3px 5px;font-size:13px;line-height:1.1}#cuts.many .away svg{display:none}#cuts .wait{opacity:.7}#homemsg:empty{display:none}#cutbox{position:relative}#homemsg{position:absolute;right:18px;top:16px;max-width:78%;margin:0;text-align:right;font-size:13px;color:#ffe08a}
+#cuts .on{background:#ffd84d;color:#1d2433}#cuts .away{opacity:.45}#cuts small{font-size:11px;font-weight:500;line-height:1.1}#cuts.many a,#cuts.many button{min-height:52px;padding:3px 5px;font-size:13px;line-height:1.1}#cuts.many .away svg{display:none}#cuts .wait{opacity:.7}#homemsg:empty{display:none}#cutbox{position:relative}#editcuts{position:absolute;right:6px;top:3px;width:44px;height:44px;padding:0;background:none;display:flex;align-items:center;justify-content:center;opacity:.75}#editcuts svg{width:19px;height:19px}#homemsg{position:absolute;right:50px;top:16px;max-width:68%;margin:0;text-align:right;font-size:13px;color:#ffe08a}
 #foot{display:flex;align-items:center;padding:0 6px 0 14px;height:44px;flex:none}#upd{flex:1 1 0;font-size:13px}
 #foot button{width:44px;height:44px;padding:0;background:none;display:flex;align-items:center;justify-content:center}#foot svg{width:23px;height:23px}
 @media (max-width:900px){#key{display:none}#mapfoot{justify-content:flex-end}.t{padding:14px}#scene{height:28%}.row .rng{visibility:hidden}.fact b{font-size:17px}.b{width:48px;margin:0}#art{margin-right:14px}#hours div:nth-child(n+7){display:none}#temp{font-size:58px}}
@@ -156,7 +156,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
   <div id="mapbox" class="t w2"><canvas id="map" role="img" aria-label="Animated wind map around Port Ginesta. Drag to move, pinch to zoom."></canvas><div id="maptop"><div class="cap">Wind map</div><div id="mapsay"></div></div><div id="zoom"><button id="home" aria-label="Back to Port Ginesta" style="visibility:hidden"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button><button id="zout" aria-label="Zoom out"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="zin" aria-label="Zoom in"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><div id="mapfoot"><div id="key" role="img" aria-label="Colour scale from 0 to 40 knots"><div></div><span><i style="font-style:normal">0</i><i style="font-style:normal">10</i><i style="font-style:normal">20</i><i style="font-style:normal">30</i><i style="font-style:normal">40 kn</i></span></div><div id="when"></div></div></div>
 </div>
 <div class="line" id="line3">
-  <div class="t w2" id="cutbox"><div class="cap">Home</div><p id="homemsg" class="small" role="status"></p><div id="cuts"></div></div>
+  <div class="t w2" id="cutbox"><div class="cap">Home</div><button id="editcuts" aria-label="Edit names and icons" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/></svg></button><p id="homemsg" class="small" role="status"></p><div id="cuts"></div></div>
   <div class="t"><div class="cap">Next days</div><div id="days"></div></div>
   <div class="t" id="seabox"><div class="cap">Sea, Port Ginesta</div><div id="facts"></div></div>
 </div>
@@ -176,6 +176,10 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 #dim{position:fixed;top:0;left:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;z-index:99;transition:opacity .25s}
 #dim.on{opacity:.5;transition:opacity 2s}
 #cancel{background:#e4e7ee;margin-left:10px}
+.look{border-top:1px solid #e1e4ea;padding:14px 0}.look:first-child{border:0}.look input{margin-bottom:10px}
+.picks{display:flex;flex-wrap:wrap;margin:-3px}
+#set .picks button{width:46px;height:46px;margin:3px;padding:0;border-radius:13px;background:#e9ebf0;color:#3b4b5c;display:flex;align-items:center;justify-content:center}
+#set .picks button[aria-pressed=true]{background:#ffd84d;color:#14283a}.picks svg{width:24px;height:24px}#set .picks .hide{width:auto;padding:0 14px;font-size:14px;font-weight:600}
 </style>
 <div id="set" role="dialog" aria-modal="true" aria-label="Settings"><form id="form">
   <h2>Settings</h2>
@@ -185,6 +189,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
   <p style="font-size:14px">Create it at developer.spotify.com with this redirect address:<br><b id="redir" style="word-break:break-all"></b></p>
   <label for="f-cuts">Shortcut buttons (names from the Shortcuts app, separated by commas)</label><input id="f-cuts" autocomplete="off" placeholder="Lights off, Good night">
   <label for="f-code">Home code (turns on Smart Life buttons and room temperature)</label><input id="f-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div id="looksbox" style="display:none"><h3 style="margin:22px 0 4px">Home buttons</h3><div id="looks"></div></div>
   <label for="f-event">Countdown name (leave empty to hide)</label><input id="f-event" autocomplete="off">
   <label for="f-date">Countdown date</label><input id="f-date" type="date">
   <label for="f-dim">Dim the screen to 50% when nobody touches it</label><select id="f-dim"><option value="0">Never</option><option value="1">After 1 minute</option><option value="2">After 2 minutes</option><option value="5">After 5 minutes</option><option value="10">After 10 minutes</option></select>
@@ -196,7 +201,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
 
 <script>
 (function(){
-var CID='b55ef67523654a4cbaf7d5962b384feb', KEY='home-ipad-v1', S={city:'Viladecans',lat:41.3158,lon:2.0194,music:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',event:'',date:'',sea:true,cid:'',cuts:'',code:'',dim:2};
+var CID='b55ef67523654a4cbaf7d5962b384feb', KEY='home-ipad-v1', S={city:'Viladecans',lat:41.3158,lon:2.0194,music:'https://open.spotify.com/playlist/37i9dQZF1DXcBWIGoYBM5M',event:'',date:'',sea:true,cid:'',cuts:'',code:'',looks:{},dim:2};
 var PORT={lat:41.2597,lon:1.9239}, inClaude=/claude/.test(location.hostname), sun=null, last=0;
 function $(i){return document.getElementById(i)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
@@ -495,6 +500,14 @@ function comeBack(){
   token('grant_type=authorization_code&code='+code[1]+'&redirect_uri='+encodeURIComponent(REDIR)+'&client_id='+encodeURIComponent(S.cid)+'&code_verifier='+L.v,function(ok){ if(!ok&&!note) note='Spotify was not connected. Try again.'; music() });
 }
 var GLYPH={
+pendant:'<path d="M11 1.500h2V8h-2zM12 7.500c-4.500 0-7.500 3.500-8 8h16c-.5-4.500-3.500-8-8-8zM9.500 17h5a2.500 2.500 0 0 1-5 0z"/>',
+desk:'<path d="M6 20h9v2H6zM9.500 20L7 11.500l6-6 1.400 1.400-5 5L11.800 20zM12 3l7.500 7.500c-2.500 1.800-5.500 1.300-7-.3S10.300 5.400 12 3z"/>',
+floor:'<path d="M8 2h8l3 8H5zM11 10h2v10h-2zM7.500 20h9v2h-9z"/>',
+strip:'<path d="M3 17c3-9 6 3 9-4s5-7 9-6" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round"/><circle cx="4" cy="8" r="1.500"/><circle cx="9" cy="5.500" r="1.500"/><circle cx="15" cy="18" r="1.500"/><circle cx="20" cy="14.500" r="1.500"/>',
+kitchen:'<path d="M6 2h1.500v6H9V2h1.500v7a3 3 0 0 1-2 2.800V22h-2V11.800A3 3 0 0 1 4.500 9V2H6zM15 2c3 1 4.500 4 4.500 8v3H17v9h-2z"/>',
+sofa:'<path d="M5 5h14a2 2 0 0 1 2 2v3a3 3 0 0 0-3 3v1H6v-1a3 3 0 0 0-3-3V7a2 2 0 0 1 2-2zM3 11.500A1.500 1.500 0 0 1 4.500 13v2.500h15V13a1.500 1.500 0 0 1 3 0v6H20v1.500h-2V19H6v1.500H4V19H1.500v-6A1.500 1.500 0 0 1 3 11.500z"/>',
+bed:'<path d="M2 5h2v8h7V8h8a3 3 0 0 1 3 3v8h-2v-3H4v3H2zM7.500 8a2.200 2.200 0 1 1 0 4.400 2.200 2.200 0 0 1 0-4.400z"/>',
+plug:'<path d="M8 2h2v5h4V2h2v5h2v4a6 6 0 0 1-5 5.900V22h-2v-5.100A6 6 0 0 1 6 11V7h2z"/>',
 bulb:'<path d="M12 2a7 7 0 0 0-4 12.700V17h8v-2.300A7 7 0 0 0 12 2zM8.500 18.500h7V20h-7zM10 21h4v1.500h-4z"/>',
 moon:'<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4 8.500 8.500 0 1 0 20 14.500z"/>',
 sun:'<circle cx="12" cy="12" r="4.500"/><path d="M12 1.500v3M12 19.500v3M1.500 12h3M19.500 12h3M4.600 4.600l2.100 2.100M17.300 17.300l2.100 2.100M4.600 19.400l2.100-2.100M17.300 6.700l2.100-2.100" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
@@ -529,17 +542,37 @@ function showHome(){
 }
 function flip(i){
   var d=house.items[i]; if(!d||busy[d.id]) return;
-  if(!d.online){ $('homemsg').textContent=''; homeRead(1); setTimeout(function(){ if(house&&house.items[i]&&!house.items[i].online) $('homemsg').textContent=d.name+' is offline. Check that it has power.' },1500); return }
+  if(!d.online){ $('homemsg').textContent=''; homeRead(1); setTimeout(function(){ if(house&&house.items[i]&&!house.items[i].online) $('homemsg').textContent=look(d).n+' is offline. Check that it has power.' },1500); return }
   var to=!d.on; busy[d.id]=1; asked++; d.on=to; $('homemsg').textContent=''; apps();
   ask({id:d.id,on:to},function(c){
     delete busy[d.id]; d.on=c===200?to:!to; apps();
     if(c!==200) $('homemsg').textContent=trouble(c); else homeAt=Date.now()-5*6e4+4000;
   });
 }
+var ICONS=['bulb','pendant','desk','floor','strip','kitchen','film','sofa','bed','plug','home','moon','sun','off','bolt'];
+var ICONWORD={bulb:'Bulb',pendant:'Ceiling lamp',desk:'Desk lamp',floor:'Floor lamp',strip:'Light strip',kitchen:'Kitchen',film:'TV',sofa:'Sofa',bed:'Bed',plug:'Plug',home:'Home',moon:'Moon',sun:'Sun',off:'Power',bolt:'Bolt'};
+function look(d){ var k=(S.looks||{})[d.id]||{}; return {n:k.n||d.name.replace(/\s*\(.*\)$/,''), i:GLYPH[k.i]?k.i:d.plug?(guess(d.name)==='bolt'?'plug':guess(d.name)):'bulb', h:!!k.h} }
+var draft={};
+function drawLooks(){
+  var M=house&&house.items||[]; draft={};
+  $('looksbox').style.display=M.length?'':'none';
+  $('looks').innerHTML=M.map(function(d,i){ var k=look(d); draft[d.id]=k;
+    return '<div class="look" data-d="'+i+'"><input aria-label="Name of '+esc(d.name)+'" maxlength="30" autocomplete="off" value="'+esc(k.n)+'"><div class="picks">'+ICONS.map(function(n){ return '<button type="button" data-n="'+n+'" aria-label="'+ICONWORD[n]+'" aria-pressed="'+(k.i===n)+'">'+glyph(n)+'</button>' }).join('')+'<button type="button" class="hide" aria-pressed="'+k.h+'">Hide</button></div></div>' }).join('');
+  [].forEach.call($('looks').querySelectorAll('.look'),function(box){
+    var k=draft[M[+box.getAttribute('data-d')].id];
+    box.querySelector('input').oninput=function(){ k.n=this.value.trim() };
+    [].forEach.call(box.querySelectorAll('.picks button'),function(b){ b.onclick=function(){
+      if(b.className==='hide'){ k.h=!k.h; b.setAttribute('aria-pressed',k.h); return }
+      k.i=b.getAttribute('data-n');
+      [].forEach.call(box.querySelectorAll('[data-n]'),function(x){ x.setAttribute('aria-pressed',x===b) });
+    } });
+  });
+}
 function apps(){
-  var L=(S.cuts||'').split(',').map(function(n){return n.trim()}).filter(Boolean), box=$('cuts'), M=house&&house.items||[], N=L.length+M.length;
+  var L=(S.cuts||'').split(',').map(function(n){return n.trim()}).filter(Boolean), box=$('cuts'), M=house&&house.items||[], N=L.length+M.filter(function(d){ return !look(d).h }).length;
+  $('editcuts').style.display=M.length?'':'none';
   box.className=N>4?'many':'';
-  box.innerHTML=M.map(function(d,i){ return '<button data-i="'+i+'" aria-pressed="'+d.on+'" class="'+(d.online?(d.on?'on':''):'away')+(busy[d.id]?' wait':'')+'">'+glyph(d.plug?(guess(d.name)==='bolt'?'off':guess(d.name)):'bulb')+'<span>'+esc(d.name.replace(/\s*\(.*\)$/,''))+'</span>'+(d.online?'':'<small>Offline</small>')+'</button>' }).join('')+
+  box.innerHTML=M.map(function(d,i){ var k=look(d); return k.h?'':'<button data-i="'+i+'" aria-pressed="'+d.on+'" class="'+(d.online?(d.on?'on':''):'away')+(busy[d.id]?' wait':'')+'">'+glyph(k.i)+'<span>'+esc(k.n)+'</span>'+(d.online?'':'<small>Offline</small>')+'</button>' }).join('')+
     L.map(function(n){ return '<a href="shortcuts://run-shortcut?name='+encodeURIComponent(n).replace(/'/g,'%27')+'">'+glyph(guess(n))+'<span>'+esc(n)+'</span></a>' }).join('')+(N<4?'<button id="addcut">'+glyph('add')+'<span>'+(N?'Add':'Add your home code')+'</span></button>':'');
   [].forEach.call(box.querySelectorAll('[data-i]'),function(b){ b.onclick=function(){ flip(+b.getAttribute('data-i')) } });
   if($('addcut')) $('addcut').onclick=function(){ openSet(S.code?'f-cuts':'f-code') };
@@ -549,11 +582,12 @@ function paint(){ apps(); $('place').textContent=S.city; $('seabox').style.displ
 /* settings */
 function close(){ $('set').className=''; $('open').focus() }
 function openSet(id){
-  $('f-dim').value=String(S.dim); $('f-cid').value=S.cid; $('f-cuts').value=S.cuts; $('f-code').value=S.code||''; $('redir').textContent=REDIR;
+  $('f-dim').value=String(S.dim); $('f-cid').value=S.cid; $('f-cuts').value=S.cuts; $('f-code').value=S.code||''; drawLooks(); $('redir').textContent=REDIR;
   $('f-city').value=S.city; $('f-music').value=S.music; $('f-event').value=S.event; $('f-date').value=S.date; $('f-sea').checked=S.sea;
   $('msg').textContent=''; $('set').className='on'; $(id||'f-city').focus();
 }
 $('open').onclick=function(){openSet()};
+$('editcuts').onclick=function(){ openSet('open'); var b=$('looksbox'); if(b.scrollIntoView) b.scrollIntoView() };
 $('cancel').onclick=close;
 document.addEventListener('keydown',function(e){ if(e.keyCode===27&&$('set').className) close() });
 $('form').onsubmit=function(e){
@@ -563,7 +597,7 @@ $('form').onsubmit=function(e){
   function done(){
     var cid=$('f-cid').value.trim()||CID, changed=link!==S.music||cid!==S.cid;
     if(cid!==S.cid){ T=null; try{localStorage.removeItem(TK)}catch(e){} }
-    S.cid=cid; S.cuts=$('f-cuts').value; if($('f-code').value.trim()!==S.code){ S.code=$('f-code').value.trim(); house=null; stop=''; $('inside').textContent=''; $('homemsg').textContent='' } S.dim=+$('f-dim').value; touched();
+    S.cid=cid; S.cuts=$('f-cuts').value; if($('f-code').value.trim()!==S.code){ S.code=$('f-code').value.trim(); house=null; stop=''; $('inside').textContent=''; $('homemsg').textContent='' } S.dim=+$('f-dim').value; if(!S.looks) S.looks={}; for(var q in draft) S.looks[q]=draft[q]; touched();
     S.music=link; S.event=$('f-event').value.trim(); S.date=$('f-date').value; S.sea=$('f-sea').checked;
     save(KEY,S); paint(); if(changed) music(); refresh(); homeRead(1); if(calm) mapStill(); close();
   }
