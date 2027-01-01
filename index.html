@@ -163,7 +163,7 @@ body.night{background:#0a0f1c linear-gradient(170deg,#0a0f1c,#1a2946) no-repeat}
   <div class="t"><div class="cap">Next days</div><div id="days"></div></div>
   <div class="t" id="seabox"><div class="cap">Sea, Port Ginesta</div><div id="facts"></div></div>
 </div>
-<div id="foot"><span id="upd" class="small"></span><button id="full" aria-label="Full screen" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button id="open" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg></button></div>
+<div id="foot"><span id="upd" class="small"></span><button id="again" aria-label="Reload"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg></button><button id="full" aria-label="Full screen" style="display:none"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg></button><button id="open" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.900" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg></button></div>
 </div>
 
 <style>
@@ -304,6 +304,16 @@ function spot(u){return /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|
 /* Spotify login (PKCE, no secret) and playback controls */
 var TK='home-ipad-spotify', T=load(TK), waiting=null, state=null, nextPoll=0, note='';
 var REDIR=location.origin+location.pathname;
+/* new version: look every 10 minutes and load it, but never while music plays on this screen or settings are open */
+var VER='2027-01-01-1', looked=0;
+function reload(v){ location.replace(REDIR+'?v='+encodeURIComponent(v)) }
+function newer(){
+  looked=Date.now(); if(inClaude||location.protocol!=='https:') return;
+  var x=new XMLHttpRequest(); x.open('GET',REDIR+'?check='+Date.now());
+  x.onload=function(){ var m=/var VER='([^']+)'/.exec(x.responseText); if(x.status!==200||!m||m[1]===VER||$('set').className||(here&&state&&state.is_playing)) return;
+    if(new RegExp('[?&]v='+m[1]+'(&|$)').test(location.search)) return; reload(m[1]) };
+  try{x.send()}catch(e){}
+}
 var canLogin=!inClaude&&location.protocol==='https:'&&window.crypto&&crypto.subtle&&window.TextEncoder;
 function b64(a){var t='',i;a=new Uint8Array(a);for(i=0;i<a.length;i++)t+=String.fromCharCode(a[i]);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function rnd(n){return b64(crypto.getRandomValues(new Uint8Array(n)))}
@@ -600,6 +610,7 @@ function openSet(id){
   $('msg').textContent=''; $('set').className='on'; $(id||'f-city').focus();
 }
 $('open').onclick=function(){openSet()};
+$('again').onclick=function(){ reload(Date.now()) };
 $('editcuts').onclick=function(){ openSet('open'); var b=$('looksbox'); if(b.scrollIntoView) b.scrollIntoView() };
 $('cancel').onclick=close;
 document.addEventListener('keydown',function(e){ if(e.keyCode===27&&$('set').className) close() });
@@ -782,12 +793,12 @@ function dimmer(){ if(S.dim&&Date.now()-lastTouch>S.dim*6e4) $('dim').className=
 
 /* keep the screen on where the iPad allows it */
 function awake(){ try{ if(navigator.wakeLock&&!document.hidden) navigator.wakeLock.request('screen')['catch'](function(){}) }catch(e){} }
-document.addEventListener('visibilitychange',function(){ if(!document.hidden){ awake(); tick(); nextPoll=0; poll(); if(Date.now()-last>15*6e4) refresh(); if(Date.now()-homeAt>6e4) homeRead() } });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){ awake(); tick(); nextPoll=0; poll(); if(Date.now()-last>15*6e4) refresh(); if(Date.now()-homeAt>6e4) homeRead(); if(Date.now()-looked>6e4) newer() } });
 document.addEventListener('click',awake);
 
 mapPick(0); homeBtn(); mapBase(); paint(); comeBack(); music(); refresh(); homeRead(); awake();
 if(calm){ mapStill(); window.addEventListener('resize',mapStill) } else requestAnimationFrame(mapLoop);
-setInterval(function(){ tick(); dimmer(); poll(); if(Date.now()-last>15*6e4) refresh(); if(!document.hidden&&Date.now()-homeAt>5*6e4) homeRead() },1000);
+setInterval(function(){ tick(); dimmer(); poll(); if(Date.now()-last>15*6e4) refresh(); if(!document.hidden&&Date.now()-homeAt>5*6e4) homeRead(); if(!document.hidden&&Date.now()-looked>10*6e4) newer() },1000);
 })();
 </script>
 </body>
