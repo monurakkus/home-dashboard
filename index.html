@@ -348,7 +348,7 @@ function spot(u){return /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|
 var TK='home-ipad-spotify', T=load(TK), waiting=null, state=null, nextPoll=0, note='';
 var REDIR=location.origin+location.pathname;
 /* new version: look every 10 minutes and load it, but never while music plays on this screen or settings are open */
-var VER='2027-01-01-6', looked=0;
+var VER='2027-01-01-7', looked=0;
 function reload(v){ location.replace(REDIR+'?v='+encodeURIComponent(v)) }
 function newer(){
   looked=Date.now(); if(inClaude||location.protocol!=='https:') return;
@@ -582,13 +582,15 @@ function ask(body,cb){
   x.onerror=x.ontimeout=function(){ cb(0,{}) }; try{x.send(JSON.stringify(body))}catch(e){ cb(0,{}) }
 }
 function trouble(c){ return c===401?'The home code is not right. Check it in settings.':c===429?'Too many wrong codes. Try again in 10 minutes.':c===503?'The home helper is not set up yet.':c===502?'Smart Life did not answer.':'Could not reach your home.' }
+/* lights can also change outside this page (phone shortcut, Smart Life): look every 2 minutes by day, every 5 at night, to stay inside Tuya's free monthly calls */
+function homeGap(){ return new Date().getHours()<7?5*6e4:2*6e4 }
 function homeRead(fresh,then){
   if(!S.code||(stop&&!fresh)) return;
   if(!fresh&&(lampBusy||Object.keys(busy).length)) return;   /* a tap is on its way: read after it */
   homeAt=Date.now(); reading++; var n=++asked;
   ask(fresh?{fresh:true}:{},function(c,d){
     reading--; if(n!==asked) return;
-    if(c!==200){ stop=c===401?'x':''; if(!c||c>=500) homeAt=Date.now()-4*6e4; $('homemsg').textContent=trouble(c); showRoom(); return }
+    if(c!==200){ stop=c===401?'x':''; if(!c||c>=500) homeAt=Date.now()-homeGap()+6e4; $('homemsg').textContent=trouble(c); showRoom(); return }
     stop=''; house=d; stale=false; keep('home',d); $('homemsg').textContent=''; if(then) then();
     if(S.looks){ var any=0; d.items.forEach(function(x){ if(x.look) any=1 }); if(!any){ draft=S.looks; saveLooks() } draft={}; delete S.looks; delete S.cuts; save(KEY,S) }
     showHome();
@@ -615,7 +617,7 @@ function flip(i){
   var to=!d.on; homeAt=Date.now(); busy[d.id]=1; asked++; d.on=to; $('homemsg').textContent=''; apps();
   ask({id:d.id,on:to},function(c){
     delete busy[d.id]; d=device(d.id)||d; d.on=c===200?to:!to; apps(); lampPaint();
-    if(c!==200) $('homemsg').textContent=trouble(c); else homeAt=Date.now()-5*6e4+4000;
+    if(c!==200) $('homemsg').textContent=trouble(c); else homeAt=Date.now()-homeGap()+4000;
   });
 }
 var ICONS=['bulb','pendant','desk','floor','strip','kitchen','film','sofa','bed','plug','home','moon','sun','off','bolt'];
@@ -672,7 +674,7 @@ function lampSend(){
   if(lampBusy||!lampQ) return; var q=lampQ; lampQ=null; lampBusy=1;
   ask(q,function(c){
     lampBusy=0; if(lampQ) return lampSend();
-    if(c===200) homeAt=Date.now()-5*6e4+5000; else { $(lampId?'lampmsg':'homemsg').textContent=trouble(c); homeRead(1) }
+    if(c===200) homeAt=Date.now()-homeGap()+5000; else { $(lampId?'lampmsg':'homemsg').textContent=trouble(c); homeRead(1) }
   });
 }
 $('swatch').innerHTML=HUES.map(function(h){ return '<button data-h="'+h[0]+'" aria-label="'+h[1]+'" aria-pressed="false" style="background:hsl('+h[0]+',90%,55%)"></button>' }).join('');
@@ -893,7 +895,7 @@ function mapLoop(t){
 
 /* dim after a while without touches; any touch brings the light back and still works as a tap */
 var lastTouch=Date.now();
-function touched(){ lastTouch=Date.now(); if($('dim').className){ $('dim').className=''; nextPoll=Math.min(nextPoll,Date.now()+300) } }
+function touched(){ lastTouch=Date.now(); if($('dim').className){ $('dim').className=''; nextPoll=Math.min(nextPoll,Date.now()+300); if(!stop&&!lampBusy&&!Object.keys(busy).length&&Date.now()-homeAt>2e4) homeRead(1) } }
 ['touchstart','mousedown','mousemove','keydown'].forEach(function(n){ document.addEventListener(n,touched,true) });
 function dimmer(){ if(S.dim&&Date.now()-lastTouch>S.dim*6e4) $('dim').className='on' }
 
@@ -912,7 +914,7 @@ window.addEventListener('online',function(){ refresh(); homeRead(); nextPoll=0 }
 })();
 mapPick(0); homeBtn(); mapBase(); paint(); comeBack(); music(); refresh(); homeRead(); awake();
 if(calm){ mapStill(); window.addEventListener('resize',mapStill) } else requestAnimationFrame(mapLoop);
-setInterval(function(){ tick(); dimmer(); poll(); if(document.hidden) return; if(Date.now()-last>15*6e4) refresh(); if(Date.now()-homeAt>5*6e4) homeRead(); if(Date.now()-looked>10*6e4) newer() },1000);
+setInterval(function(){ tick(); dimmer(); poll(); if(document.hidden) return; if(Date.now()-last>15*6e4) refresh(); if(Date.now()-homeAt>homeGap()) homeRead(); if(Date.now()-looked>10*6e4) newer() },1000);
 })();
 </script>
 </body>
