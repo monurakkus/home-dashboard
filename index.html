@@ -348,7 +348,7 @@ function spot(u){return /open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|
 var TK='home-ipad-spotify', T=load(TK), waiting=null, state=null, nextPoll=0, note='';
 var REDIR=location.origin+location.pathname;
 /* new version: look every 10 minutes and load it, but never while music plays on this screen or settings are open */
-var VER='2027-01-01-5', looked=0;
+var VER='2027-01-01-6', looked=0;
 function reload(v){ location.replace(REDIR+'?v='+encodeURIComponent(v)) }
 function newer(){
   looked=Date.now(); if(inClaude||location.protocol!=='https:') return;
@@ -844,7 +844,7 @@ function mapBase(){
   g.fillStyle='rgba(18,26,34,.2)'; g.fill(); g.strokeStyle='rgba(15,22,30,.75)'; g.lineWidth=1.400; g.lineJoin='round'; g.stroke();
   g=$('names').getContext('2d'); g.clearRect(0,0,W,H);
   g.font='600 12px ui-rounded,-apple-system,Inter,system-ui,sans-serif'; g.fillStyle='#fff'; g.shadowColor='rgba(5,15,30,.8)'; g.shadowBlur=4;
-  TOWNS.forEach(function(t){ if(V[2]>t[3]) return; p=px(t[1],t[2]); g.beginPath(); g.arc(p[0],p[1],2.500,0,7); g.fill(); if(p[1]<58&&p[0]>W-230) g.fillText(t[0],p[0]-7-g.measureText(t[0]).width,p[1]+4); else g.fillText(t[0],p[0]+7,p[1]+4) });
+  TOWNS.forEach(function(t){ if(V[2]>t[3]) return; p=px(t[1],t[2]); if(p[1]>H-42&&(p[0]<165||p[0]>W-310)) return; g.beginPath(); g.arc(p[0],p[1],2.500,0,7); g.fill(); if(p[1]<58&&p[0]>W-230) g.fillText(t[0],p[0]-7-g.measureText(t[0]).width,p[1]+4); else g.fillText(t[0],p[0]+7,p[1]+4) });
   p=px(PORT.lon,PORT.lat); g.fillStyle='#ffd84d'; g.beginPath(); g.arc(p[0],p[1],5,0,7); g.fill(); g.fillStyle='#fff'; g.fillText('Port Ginesta',p[0]+9,p[1]+15);
   if(field&&port&&port.dir!=null){ g.save(); g.translate(p[0],p[1]); g.rotate(port.dir*Math.PI/180); g.fillStyle='#ffd84d'; g.beginPath(); g.moveTo(0,-10); g.lineTo(-7,-27); g.lineTo(0,-23); g.lineTo(7,-27); g.closePath(); g.fill(); g.restore() }
   g.shadowBlur=0;
